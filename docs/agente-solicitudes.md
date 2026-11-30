@@ -107,3 +107,31 @@ La campanita se enciende sola con `aviso_visto = false`. Siempre poner `aviso_vi
 
 Informar a Ale en criollo: cuántas cargadas, cuántas ya estaban y cuáles quedaron en revisión
 (con el motivo).
+
+## Revisiones de canciones ya cargadas (por ahora, de a una y con Ale)
+
+Vigente desde 2026-11-30, a pedido de Ale. Las revisiones (`public.solicitudes_revisiones`) son nuevas:
+**no se procesan solas**. Primero se analizan juntos, caso por caso, para sacar los patrones de trabajo.
+
+Cuando Ale dice «procesá los pedidos» (o «las solicitudes»):
+
+1. Las **canciones nuevas** se procesan solas, con el procedimiento de arriba.
+2. Las **revisiones** no: se le avisa a Ale cuántas hay pendientes y se ven **una por una en el chat**:
+
+   ```sql
+   select r.id, r.cancion_id, r.nombre, r.artista, r.motivo, r.created_at
+   from public.solicitudes_revisiones r
+   where r.estado = 'pendiente'
+   order by r.created_at;
+   ```
+
+   Para cada una: decirle a Ale qué pide quien avisó, qué se ve mal en la canción y qué se propone
+   hacer. Recién con su OK se corrige.
+
+**Mientras dure esta etapa:**
+
+- **No cerrar ni cambiar el estado** de ninguna revisión: la cierra Ale desde la pestaña **Para mí**
+  (así la persona que avisó recibe su aviso solo cuando Ale lo decide).
+- Si hay que corregir una canción, se corrige **en el mismo registro** (UPDATE de letra/cifrado), nunca
+  borrándola y cargándola de nuevo: al borrarla se borra también la revisión.
+- Cada patrón que se acuerde con Ale se anota en esta sección antes de cerrar la sesión.

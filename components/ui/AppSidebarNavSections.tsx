@@ -196,6 +196,7 @@ function SidebarExpandableSection({
           {visibleItems.map((item) => {
             const href = item.href ?? "/";
             const active = isPcNavItemActive(pathname, href);
+            const texto = item.navLabel ?? item.label;
             const ItemIcon = item.icon;
             const iconoRelleno =
               item.id === "mis-canciones" || item.id === "entrenador-canciones";
@@ -204,7 +205,7 @@ function SidebarExpandableSection({
               <TapLink
                 key={item.id}
                 href={href}
-                ariaLabel={item.label}
+                ariaLabel={texto}
                 className={`flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors ${
                   active
                     ? "bg-nav-selected text-text-primary"
@@ -217,7 +218,7 @@ function SidebarExpandableSection({
                   style={item.iconColor ? { color: item.iconColor } : undefined}
                   aria-hidden="true"
                 />
-                <span className="truncate text-sm font-medium">{item.label}</span>
+                <span className="truncate text-sm font-medium">{texto}</span>
               </TapLink>
             );
           })}

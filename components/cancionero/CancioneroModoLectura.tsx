@@ -1,5 +1,6 @@
 "use client";
 
+import BotonAvisarCancion from "@/components/cancionero/BotonAvisarCancion";
 import CancioneroLecturaListaPanel from "@/components/cancionero/CancioneroLecturaListaPanel";
 import CifradoLecturaSidePanel from "@/components/cifrado/CifradoLecturaSidePanel";
 import LetraCifradoLecturaShell from "@/components/cifrado/LetraCifradoLecturaShell";
@@ -130,6 +131,16 @@ export default function CancioneroModoLectura({
     nombre: cancion.nombre,
     artista: cancion.artista,
   };
+  function avisoCancion() {
+    if (cancion.validada_por) return null;
+    return (
+      <BotonAvisarCancion
+        cancionId={cancion.id}
+        nombre={cancion.nombre}
+        artista={cancion.artista ?? ""}
+      />
+    );
+  }
   const lecturaZoomPanel = lecturaZoomEligible
     ? {
         level: zoom.level,
@@ -246,6 +257,7 @@ export default function CancioneroModoLectura({
                   {cancion.artista}
                 </p>
               ) : null}
+              {avisoCancion()}
             </div>
             <TapButton
               type="button"
@@ -277,6 +289,7 @@ export default function CancioneroModoLectura({
               temaLectura={temaLectura}
               onTemaLecturaChange={cambiarTemaLectura}
               encabezado={lecturaEncabezado}
+              extraEncabezado={avisoCancion()}
               onCerrar={onContraer}
               zoom={lecturaZoomPanel}
               onVideo={abrirVideo}
@@ -301,6 +314,7 @@ export default function CancioneroModoLectura({
                 onBpmChange={() => {}}
                 onTapTempo={() => {}}
                 encabezado={lecturaEncabezado}
+                extraEncabezado={avisoCancion()}
                 onCerrar={onContraer}
                 zoom={lecturaZoomPanel}
                 onVideo={abrirVideo}

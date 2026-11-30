@@ -35,7 +35,7 @@ import {
   puedeSumarCanciones,
 } from "@/lib/usuarios-categorias";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SOLICITUDES_HREF, resolverSolicitud } from "@/lib/solicitudes";
+import { SOLICITUDES_HREF, resolverRevision, resolverSolicitud } from "@/lib/solicitudes";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 export default function EditorCancionesPageClient() {
@@ -49,6 +49,9 @@ export default function EditorCancionesPageClient() {
   /** Dueño cargando a mano una solicitud que el agente no pudo: al guardar se vincula. */
   const solicitudParam = searchParams.get("solicitud");
   const solicitudId = solicitudParam ? Number(solicitudParam) : null;
+  /** Dueño corrigiendo una canción que alguien avisó mal guardada: al guardar se cierra el aviso. */
+  const revisionParam = searchParams.get("revision");
+  const revisionId = revisionParam ? Number(revisionParam) : null;
   const backHref =
     desde === "hub"
       ? "/canciones"
@@ -266,22 +269,32 @@ export default function EditorCancionesPageClient() {
     [solicitudId, supabase],
   );
 
+  const cerrarRevision = useCallback(
+    async (result?: CifradoSaveResult) => {
+      if (revisionId == null || !Number.isFinite(revisionId) || result?.id == null) return;
+      await resolverRevision(supabase, revisionId, "corregida");
+    },
+    [revisionId, supabase],
+  );
+
   const handleSavedMobile = useCallback(async (result?: CifradoSaveResult) => {
     await actualizarCopiaLocalEditada(result);
     await vincularSolicitud(result);
+    await cerrarRevision(result);
     await syncCancionero();
     if (searchParams.get("web") === "1" && result?.id != null) {
       router.push(`/canciones/cancionero?ver=${result.id}`);
       return;
     }
     router.push(backHref);
-  }, [actualizarCopiaLocalEditada, backHref, router, searchParams, syncCancionero, vincularSolicitud]);
+  }, [actualizarCopiaLocalEditada, backHref, cerrarRevision, router, searchParams, syncCancionero, vincularSolicitud]);
 
   const handleSavedDesktop = useCallback(async (result?: CifradoSaveResult) => {
     await actualizarCopiaLocalEditada(result);
     await vincularSolicitud(result);
+    await cerrarRevision(result);
     await syncCancionero();
-  }, [actualizarCopiaLocalEditada, syncCancionero, vincularSolicitud]);
+  }, [actualizarCopiaLocalEditada, cerrarRevision, syncCancionero, vincularSolicitud]);
 
   if (isLoggedIn !== true || (editingId != null && !ready)) {
     return null;

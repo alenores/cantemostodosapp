@@ -155,11 +155,12 @@ repararla, se carga la nueva y recién después se borra la vieja (sección 7.3)
 - `charOffset`: columna dentro de esa línea donde cae el acorde (puede pasar el largo del texto).
 - `noteIndex`: 0=DO, 1=DO#, 2=RE, 3=RE#, 4=MI, 5=FA, 6=FA#, 7=SOL, 8=SOL#, 9=LA, 10=LA#, 11=SI.
   Bemoles se pasan a sostenidos (SOLb → FA#, SIb → LA#).
-- `modifier` admitidos: `''` (mayor), `m`, `7`, `m7`, `5`, `maj7`, `sus4`, `dim`, `6`, `sus2`, `aug`. Cualquier
-  otro **no** lo acepta la app (ver 3.5).
+- `modifier` admitidos al elegir: `''` (mayor), `m`, `7`, `m7`, `5`, `maj7`, `dim`. Cualquier otro **no** se
+  ofrece en el editor. `sus2`, `sus4`, `sus`, `add` y el `6` suelto no van en `modifier`: van en `agregada`.
+  `aug` se sigue leyendo si la fuente lo trae, pero el editor ya no lo deja elegir.
 - `bassNoteIndex` (opcional): **bajo** del acorde con barra. `LAm/SOL` → `noteIndex 9, modifier "m", bassNoteIndex 7`.
-- `agregada` (opcional): **nota agregada** (2, 4, 6, 9, 11 o 13), se ve como número chico. `DO9` → `DO7₉`
-  (`modifier "7", agregada 9`); `SOLadd4` → `SOL₄`.
+- `agregada` (opcional): **nota agregada** (2, 4, 6, 9, 11 o 13), se ve como número chico abajo. `DO9` → `DO7₉`
+  (`modifier "7", agregada 9`); `SOLadd4`, `SOLsus4` y `SOL4` → `SOL₄` (`agregada 4`).
 - [✅ decisión de Ale] **Bajo y nota agregada se usan siempre** que la fuente los traiga: la app los muestra. Antes
   se tiraban (casi ninguna carga los tiene); desde ahora no.
 - Orden: por línea y columna. Dos acordes no pueden pisarse (ver 3.5).

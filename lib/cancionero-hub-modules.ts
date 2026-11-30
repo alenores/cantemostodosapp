@@ -26,6 +26,8 @@ export type HubCtaTextTone = "accent" | "white" | "on-light";
 export type HubModuleDef = {
   id: string;
   label: string;
+  /** Texto del menú de la computadora, si difiere del de la tarjeta. */
+  navLabel?: string;
   icon: LucideIcon;
   kind: HubModuleKind;
   section: HubModuleSection;
@@ -83,6 +85,7 @@ export const CANCIONERO_HUB_MODULES: HubModuleDef[] = [
   {
     id: "solicitudes",
     label: "Solicitar canción",
+    navLabel: "Solicitar Canción/Revisión",
     icon: ListPlus,
     accentVar: "--accent",
     accentDimVar: "--accent-dim",

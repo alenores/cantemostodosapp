@@ -96,7 +96,7 @@ export default function HomeHubDestinations({
         <div className="relative col-span-2 min-w-0">
           <TapButton
             type="button"
-            aria-label={`Ir a Solicitar canción${solicitudes.avisos ? `: ${solicitudes.avisos} novedades` : ""}`}
+            aria-label={`Ir a Solicitar Canción/Revisión${solicitudes.avisos ? `: ${solicitudes.avisos} novedades` : ""}`}
             onClick={() => goTo(SOLICITUDES_HREF)}
             disabled={pendingHref === SOLICITUDES_HREF}
             className="home-destination-card relative flex w-full items-center gap-4 rounded-[24px] px-5 py-4 text-left"
@@ -110,7 +110,7 @@ export default function HomeHubDestinations({
               <ListPlus className="size-7" strokeWidth={2.2} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[15px] font-extrabold uppercase tracking-[0.015em] text-[#f5f5f7]">Solicitar canción</span>
+              <span className="block text-[15px] font-extrabold uppercase tracking-[0.015em] text-[#f5f5f7]">Solicitar Canción/Revisión</span>
               <span className="mt-1 block text-[13px] text-[#8e8e93]">Un agente de IA la carga</span>
             </span>
           </TapButton>

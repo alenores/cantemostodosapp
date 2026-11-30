@@ -130,10 +130,9 @@ const AGREGADA_VALIDA = new Set<number>([2, 4, 6, 9, 11, 13]);
 /**
  * Lee el sufijo completo de un acorde (lo que sigue a la nota).
  * Reglas acordadas con ale (2026-10-04):
- * - Nota sumada → `agregada` (número chico abajo): add4 → ₄, add9 → ₉, m6 → m₆.
+ * - Nota sumada → `agregada` (número chico abajo): add4, sus4 y 4 → ₄; sus2 y 2 → ₂; 6 → ₆.
  * - 9 / 11 / 13 solos llevan séptima: DO9 → DO7₉, LAm9 → LAm7₉, maj9 → maj7₉.
- * - "4" y "2" solos reemplazan la tercera: MI4 → MIsus4, RE2 → REsus2.
- * - 5 (quinta) y aug (+) son modificadores propios.
+ * - 5 (quinta) sigue siendo modificador. aug se lee, pero no se ofrece al elegir.
  */
 function parseSufijoCompleto(raw: string): SufijoAcorde | null {
   const rest = raw.trim().replace(/[()]/g, "");
@@ -143,9 +142,9 @@ function parseSufijoCompleto(raw: string): SufijoAcorde | null {
   }
 
   if (/^5$/.test(rest)) return { modifier: "5" };
-  if (/^4$/.test(rest)) return { modifier: "sus4" };
-  if (/^2$/.test(rest)) return { modifier: "sus2" };
-  if (/^6$/.test(rest)) return { modifier: "6" };
+  if (/^4$/.test(rest)) return { modifier: "", agregada: 4 };
+  if (/^2$/.test(rest)) return { modifier: "", agregada: 2 };
+  if (/^6$/.test(rest)) return { modifier: "", agregada: 6 };
 
   const extendida = /^(maj|ma|m|min|-)?(9|11|13)$/i.exec(rest);
 
@@ -178,13 +177,16 @@ function parseSufijoCompleto(raw: string): SufijoAcorde | null {
   }
 
   if (!tail) {
-    return { modifier: base };
+    return normalizarSufijoVisible({ modifier: base });
   }
 
   const sumada = /^(?:add|\/)?(2|4|6|9|11|13)$/i.exec(tail);
 
   if (sumada && AGREGADA_VALIDA.has(Number(sumada[1]))) {
-    return { modifier: base, agregada: Number(sumada[1]) as NotaAgregada };
+    return normalizarSufijoVisible({
+      modifier: base,
+      agregada: Number(sumada[1]) as NotaAgregada,
+    });
   }
 
   return null;
@@ -220,7 +222,7 @@ function parseModifierSuffix(raw: string): SufijoAcorde | null {
 
   for (const { pattern, modifier } of MODIFIER_PATTERNS) {
     if (pattern.test(rest)) {
-      return { modifier };
+      return normalizarSufijoVisible({ modifier });
     }
   }
 
@@ -475,17 +477,39 @@ export function formatNotaAgregadaTexto(agregada: number): string {
 }
 
 /**
- * El `add9` viejo se muestra como novena sumada (DO₉), igual que el formato nuevo.
+ * sus, add y el 6 viejo se muestran como la nota sumada (número chico abajo).
+ * Si ya había una nota sumada, esa se queda.
  */
-export function getAcordeVisible(
-  modifier: Modificador,
-  agregada?: NotaAgregada,
-): { modifier: Modificador; agregada?: NotaAgregada } {
+function normalizarSufijoVisible(sufijo: SufijoAcorde): SufijoAcorde {
+  const { modifier, agregada } = sufijo;
+
   if (modifier === "add9") {
     return { modifier: "", agregada: agregada ?? 9 };
   }
 
+  if (modifier === "sus2") {
+    return { modifier: "", agregada: agregada ?? 2 };
+  }
+
+  if (modifier === "sus4") {
+    return { modifier: "", agregada: agregada ?? 4 };
+  }
+
+  if (modifier === "6") {
+    return { modifier: "", agregada: agregada ?? 6 };
+  }
+
   return agregada !== undefined ? { modifier, agregada } : { modifier };
+}
+
+/** Lo que se dibuja y lo que el editor ofrece al reabrir el acorde. */
+export function getAcordeVisible(
+  modifier: Modificador,
+  agregada?: NotaAgregada,
+): { modifier: Modificador; agregada?: NotaAgregada } {
+  return normalizarSufijoVisible(
+    agregada !== undefined ? { modifier, agregada } : { modifier },
+  );
 }
 
 export function formatAcordeNotacion(

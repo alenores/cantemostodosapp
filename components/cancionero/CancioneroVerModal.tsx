@@ -5,6 +5,7 @@ import {
 } from "@/components/cifrado/CifradoLyricsView";
 import LetraTexto from "@/components/salas/LetraTexto";
 import VideoMiniaturaCard from "@/components/video/VideoMiniaturaCard";
+import BotonAvisarCancion from "@/components/cancionero/BotonAvisarCancion";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useCancionYoutube } from "@/hooks/useCancionYoutube";
@@ -240,6 +241,13 @@ function CancionSlide({
               {cancion.artista}
             </p>
           )}
+          {isCurrent && !cancion.validada_por ? (
+            <BotonAvisarCancion
+              cancionId={cancion.id}
+              nombre={cancion.nombre}
+              artista={cancion.artista ?? ""}
+            />
+          ) : null}
         </div>
       </header>
 

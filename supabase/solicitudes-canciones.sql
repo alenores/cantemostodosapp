@@ -173,6 +173,8 @@ REVOKE ALL ON FUNCTION public.solicitar_cancion(text, text, uuid) FROM PUBLIC, a
 GRANT EXECUTE ON FUNCTION public.solicitar_cancion(text, text, uuid) TO authenticated;
 
 -- Quien pidió ya vio el aviso de sus solicitudes procesadas (apaga la campanita).
+-- La versión que también apaga las revisiones está en solicitudes-revisiones.sql.
+-- Si se vuelve a correr este archivo, hay que correr ese después.
 CREATE OR REPLACE FUNCTION public.marcar_solicitudes_vistas()
 RETURNS void
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = ''

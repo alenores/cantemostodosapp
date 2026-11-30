@@ -51,6 +51,15 @@ afirmar(reducido?.modifier === "m7", "Casos: FA#m7b5 no se redujo a FA#m7");
 afirmar(aumentado?.modifier === "" && aumentado?.noteIndex === 0, "Casos: DOaug no quedó como DO mayor");
 afirmar(casos.tonalidad_default === 9 && casos.modo_tonal_default === "menor", "Casos: tonalidad distinta de LA menor");
 
+// 3. Palabras de la letra que también son notas no cuentan como acordes dentro del texto.
+const archivoLetra = join(carpeta, "letra-con-notas.txt");
+writeFileSync(archivoLetra, "D       G\nla mano amiga\nA        D\nmi corazón si te vas\nD G D G\n");
+const conNotas = convertir(archivoLetra);
+afirmar(
+  !conNotas.errores.some((e) => /la mano amiga|mi corazón/.test(e)),
+  `Letra con notas: marcó un error falso ${JSON.stringify(conNotas.errores)}`,
+);
+
 if (fallos.length > 0) {
   console.error(`✗ ${fallos.length} fallas:\n- ${fallos.join("\n- ")}`);
   process.exit(1);

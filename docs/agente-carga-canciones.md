@@ -210,6 +210,9 @@ node scripts/carga-canciones/convertir.mjs cancion.txt
     `Estribillo:`.
   - `INTRO: Bm A x2` parte el renglón y deja `x2` suelto: sacar el `x2` de la línea de acordes.
   - `INTRO x2: Bm A` pierde los acordes: usar `INTRO: Bm A`.
+  - (Arreglado 2026-11-30) El control de «acordes dentro del texto» ya no confunde palabras de la letra que
+    también son notas («la mano amiga», «mi corazón», «si te vas»): solo marca un renglón si casi todo
+    son acordes.
   - Un renglón de letra que empieza con «Solo» se toma como rótulo de solo y sus acordes quedan en el renglón de
     arriba (pasó con «Solo veo la cruz…» en «Rezo por vos»): no se toca la letra; se informa.
 - Si alguna vez la herramienta da algo mal: **se arregla la herramienta** (y su prueba), se anota acá, y recién

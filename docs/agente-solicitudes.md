@@ -125,8 +125,12 @@ Cuando Ale dice «procesá los pedidos» (o «las solicitudes»):
    order by r.created_at;
    ```
 
-   Para cada una: decirle a Ale qué pide quien avisó, qué se ve mal en la canción y qué se propone
-   hacer. Recién con su OK se corrige.
+   Para cada una, **corto y mostrando la canción** (decisión de Ale, 2026-11-30):
+   - **Mostrar la letra con los acordes** en un bloque (acordes arriba de cada renglón), la que está
+     guardada y, si se propone otra versión, esa también. Ale decide mirándola, no leyendo explicaciones.
+   - Debajo, **solo una lista corta** de lo detectado (qué pide quien avisó, qué se ve mal, qué se
+     propone: otra fuente, tono, tonalidad marcada). Nada de párrafos.
+   - Recién con su OK se corrige.
 
 **Mientras dure esta etapa:**
 

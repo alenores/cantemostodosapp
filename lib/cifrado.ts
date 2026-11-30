@@ -49,7 +49,7 @@ export type Modificador = (typeof MODIFICADORES)[number]["id"];
 /**
  * Los que se pueden elegir en el editor de canciones.
  * sus2, sus4, el 6 y aug salen de esta lista: sus, add y el 6 se cargan
- * como nota sumada. aug se sigue leyendo en canciones viejas, pero no se elige.
+ * como nota sumada. aug no se usa más: se lee y se muestra como acorde mayor.
  */
 const MODIFICADORES_FUERA_DEL_SELECTOR: readonly Modificador[] = [
   "add9",

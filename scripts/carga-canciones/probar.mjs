@@ -41,13 +41,14 @@ afirmar(
 // 2. Casos chicos.
 const carpeta = mkdtempSync(join(tmpdir(), "carga-canciones-"));
 const archivo = join(carpeta, "casos.txt");
-writeFileSync(archivo, "INTRO: Am  G\n\nAm/G      C9    F#m7b5\nHola que tal como andas\n");
+writeFileSync(archivo, "INTRO: Am  G\n\nAm/G      C9    F#m7b5   Caug\nHola que tal como andas\n");
 const casos = convertir(archivo);
-const [conBajo, agregada, reducido] = casos.cifrado.acordes.filter((a) => a.lineIndex === casos.letra.split("\n").indexOf("Hola que tal como andas"));
+const [conBajo, agregada, reducido, aumentado] = casos.cifrado.acordes.filter((a) => a.lineIndex === casos.letra.split("\n").indexOf("Hola que tal como andas"));
 afirmar(casos.letra.startsWith("INTRO:"), "Casos: el rótulo INTRO no quedó como texto");
 afirmar(conBajo?.bassNoteIndex === 7 && conBajo?.modifier === "m", "Casos: LAm/SOL no guardó el bajo");
 afirmar(agregada?.agregada === 9, "Casos: DO9 no guardó la nota agregada");
 afirmar(reducido?.modifier === "m7", "Casos: FA#m7b5 no se redujo a FA#m7");
+afirmar(aumentado?.modifier === "" && aumentado?.noteIndex === 0, "Casos: DOaug no quedó como DO mayor");
 afirmar(casos.tonalidad_default === 9 && casos.modo_tonal_default === "menor", "Casos: tonalidad distinta de LA menor");
 
 if (fallos.length > 0) {

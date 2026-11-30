@@ -157,7 +157,8 @@ repararla, se carga la nueva y recién después se borra la vieja (sección 7.3)
   Bemoles se pasan a sostenidos (SOLb → FA#, SIb → LA#).
 - `modifier` admitidos al elegir: `''` (mayor), `m`, `7`, `m7`, `5`, `maj7`, `dim`. Cualquier otro **no** se
   ofrece en el editor. `sus2`, `sus4`, `sus`, `add` y el `6` suelto no van en `modifier`: van en `agregada`.
-  `aug` se sigue leyendo si la fuente lo trae, pero el editor ya no lo deja elegir.
+  [✅ decisión de Ale, 2026-11-30] **`aug` no se usa más**: si la fuente lo trae, queda como acorde **mayor**
+  (`DOaug` → `DO`); la herramienta ya lo hace sola. Las canciones viejas con `aug` se pasaron a mayor.
 - `bassNoteIndex` (opcional): **bajo** del acorde con barra. `LAm/SOL` → `noteIndex 9, modifier "m", bassNoteIndex 7`.
 - `agregada` (opcional): **nota agregada** (2, 4, 6, 9, 11 o 13), se ve como número chico abajo. `DO9` → `DO7₉`
   (`modifier "7", agregada 9`); `SOLadd4`, `SOLsus4` y `SOL4` → `SOL₄` (`agregada 4`).

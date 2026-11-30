@@ -132,7 +132,7 @@ const AGREGADA_VALIDA = new Set<number>([2, 4, 6, 9, 11, 13]);
  * Reglas acordadas con ale (2026-10-04):
  * - Nota sumada → `agregada` (número chico abajo): add4, sus4 y 4 → ₄; sus2 y 2 → ₂; 6 → ₆.
  * - 9 / 11 / 13 solos llevan séptima: DO9 → DO7₉, LAm9 → LAm7₉, maj9 → maj7₉.
- * - 5 (quinta) sigue siendo modificador. aug se lee, pero no se ofrece al elegir.
+ * - 5 (quinta) sigue siendo modificador. aug no se usa más: se lee como acorde mayor (DOaug → DO).
  */
 function parseSufijoCompleto(raw: string): SufijoAcorde | null {
   const rest = raw.trim().replace(/[()]/g, "");
@@ -477,7 +477,7 @@ export function formatNotaAgregadaTexto(agregada: number): string {
 }
 
 /**
- * sus, add y el 6 viejo se muestran como la nota sumada (número chico abajo).
+ * sus, add y el 6 viejo se muestran como la nota sumada (número chico abajo); aug, como mayor.
  * Si ya había una nota sumada, esa se queda.
  */
 function normalizarSufijoVisible(sufijo: SufijoAcorde): SufijoAcorde {
@@ -497,6 +497,11 @@ function normalizarSufijoVisible(sufijo: SufijoAcorde): SufijoAcorde {
 
   if (modifier === "6") {
     return { modifier: "", agregada: agregada ?? 6 };
+  }
+
+  // aug no se usa más (decisión de ale, 2026-11-30): queda como acorde mayor.
+  if (modifier === "aug") {
+    return agregada !== undefined ? { modifier: "", agregada } : { modifier: "" };
   }
 
   return agregada !== undefined ? { modifier, agregada } : { modifier };

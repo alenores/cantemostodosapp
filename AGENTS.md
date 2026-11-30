@@ -269,7 +269,8 @@ nombre y la foto de quien la cargó, y actualizarlos les cambiaba la fecha.
 
 ### Solicitudes de canciones y foto obligatoria (2026-11-26)
 
-- La gente con cuenta pide canciones (tarjeta **Solicitar canción**, `/canciones/solicitudes`); un agente
+- La gente con cuenta pide canciones (en el inicio y en el menú de la computadora: **Solicitar Canción/Revisión**,
+  `/canciones/solicitudes`). La tarjeta del hub de Canciones sigue diciendo **Solicitar canción**. Un agente
   de IA las carga. Tabla `solicitudes_canciones` y funciones en `supabase/solicitudes-canciones.sql`;
   nadie la escribe directo desde la app (solo las funciones).
 - **Todo agente que procese solicitudes cumple `docs/agente-solicitudes.md`**, aunque lo dispare Ale a
@@ -278,6 +279,10 @@ nombre y la foto de quien la cargó, y actualizarlos les cambiaba la fecha.
   `scripts/carga-canciones/convertir.mjs` (mismo convertidor que el editor). Nada de conversores propios ni
   reglas que vivan solo en el chat: lo que se decide se anota en ese documento.
 - La lista y los pedidos sin señal se guardan en el celular (`lib/solicitudes.ts`).
+- **Revisiones:** desde la canción, **Solicitar revisión** (en celeste; no aparece si ya tiene el sello). La pantallita se llama **Solicitar Revisión** y el botón **Avisar**. Tabla `solicitudes_revisiones` y funciones en
+  `supabase/solicitudes-revisiones.sql`. La pantalla se llama **Solicitudes/revisiones**: pestañas Pedidos, Revisiones
+  y Procesadas; el dueño además ve **Para mí** y desde ahí las cierra. Un agente no las procesa salvo que
+  Ale lo pida con una regla escrita.
 - **Foto obligatoria:** `FotoObligatoriaGate` (en el layout) tapa la app a toda cuenta sin foto
   hasta que la sube. No agregar en ningún lado la opción de quitar la foto.
 

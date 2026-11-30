@@ -5,8 +5,10 @@ mano («procesá las solicitudes») o una tarea programada. El procedimiento es 
 
 ## Qué es
 
-Las personas con cuenta piden canciones desde la app (tarjeta **Solicitar canción**). Cada
+Las personas con cuenta piden canciones desde la app (tarjeta **Solicitar Canción/Revisión**). Cada
 pedido es una fila en `public.solicitudes_canciones` (proyecto Supabase `cantemostodosapp`).
+Esto es solo canciones nuevas. Los avisos de canciones mal guardadas viven en
+`public.solicitudes_revisiones` y los cierra Ale desde la pestaña **Para mí**: no tocarlos acá.
 El agente las carga al Cancionero **con el procedimiento de `docs/agente-carga-canciones.md`**
 (fuentes, herramienta de conversión, formato, artista, controles). Este documento solo agrega
 lo propio de las solicitudes.

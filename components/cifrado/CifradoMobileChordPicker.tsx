@@ -8,7 +8,8 @@ import {
 import { TapButton } from "@/components/ui/TapFeedback";
 import { ToolSwitch } from "@/components/ui/ToolSwitch";
 import {
-  MODIFICADORES_SELECTOR as MODIFICADORES,
+  MODIFICADORES,
+  MODIFICADORES_SELECTOR,
   NOTAS_AGREGADAS,
   type AcordePos,
   type Modificador,
@@ -124,10 +125,11 @@ export function CifradoMobileChordPicker({
   }
 
   const notePos = Math.max(0, noteOrder.indexOf(noteIndex));
-  const modifierPos = Math.max(
-    0,
-    MODIFICADORES.findIndex((item) => item.id === modifier),
-  );
+  const modifierPos = MODIFICADORES_SELECTOR.findIndex((item) => item.id === modifier);
+  const modifierLabel =
+    modifierPos >= 0
+      ? MODIFICADORES_SELECTOR[modifierPos]!.label
+      : (MODIFICADORES.find((item) => item.id === modifier)?.label ?? "Mayor");
   const noteInScale = isNotaEnEscala(noteIndex, tonalidadIndex, modoTonal);
   const canApply = !bassEnabled || bassNoteIndex !== null;
 
@@ -140,7 +142,16 @@ export function CifradoMobileChordPicker({
   }
 
   function stepModifier(delta: number) {
-    const next = MODIFICADORES[cycleIndex(modifierPos, delta, MODIFICADORES.length)]!;
+    if (modifierPos < 0) {
+      const edge = delta > 0 ? 0 : MODIFICADORES_SELECTOR.length - 1;
+      setModifier(MODIFICADORES_SELECTOR[edge]!.id);
+      return;
+    }
+
+    const next =
+      MODIFICADORES_SELECTOR[
+        cycleIndex(modifierPos, delta, MODIFICADORES_SELECTOR.length)
+      ]!;
     setModifier(next.id);
   }
 
@@ -248,7 +259,7 @@ export function CifradoMobileChordPicker({
             <ChevronLeft className="size-5 text-text-primary" aria-hidden="true" />
           </TapButton>
           <div className="min-w-[5.5rem] rounded-estandar bg-bg-dark px-3 py-2 text-center text-base font-bold text-text-primary">
-            {MODIFICADORES[modifierPos]?.label ?? "Mayor"}
+            {modifierLabel}
           </div>
           <TapButton
             type="button"

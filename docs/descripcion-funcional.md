@@ -96,7 +96,7 @@ En ese inicio se ve:
 - Un saludo: **"Bienvenid@"**
 - Su nombre, si inició sesión.
 - La pregunta: **"¿Qué querés hacer?"**
-- Accesos principales en forma de tarjetas oscuras con iconos blancos y rótulos breves. **Cancionero** ocupa una tarjeta principal de ancho completo, con su campanita de novedades. Justo debajo, a lo ancho, **Solicitar canción** (*"Un agente de IA la carga"*), con su propia campanita (ver 8.4). Debajo, Individual, Salas, Práctica y Afinador en dos columnas.
+- Accesos principales en forma de tarjetas oscuras con iconos blancos y rótulos breves. **Cancionero** ocupa una tarjeta principal de ancho completo, con su campanita de novedades. Justo debajo, a lo ancho, **Solicitar Canción/Revisión** (*"Un agente de IA la carga"*), con su propia campanita (ver 8.4). Debajo, Individual, Salas, Práctica y Afinador en dos columnas.
 - Solo para el dueño de la aplicación aparece, al final de esos accesos, **Usuarios** para administrar las cuentas.
 
 | Acceso | Qué dice | Qué permite |
@@ -104,7 +104,7 @@ En ese inicio se ve:
 | **Salas** | "En grupo" | Salas compartidas (requiere internet) |
 | **Individual** | "Cantar solo" | Modo personal de canto |
 | **Cancionero** | "Explora las N canciones" | Ir al hub de canciones. N es la cantidad del Cancionero, la última guardada en el celular |
-| **Solicitar canción** | "Un agente de IA la carga" | Ver y pedir canciones para el Cancionero (8.4) |
+| **Solicitar Canción/Revisión** | "Un agente de IA la carga" | Ver pedidos de canciones nuevas y revisiones (8.4) |
 | **Práctica** | "Practicar" | Herramientas de ensayo |
 | **Afinador** | "Afinar" | Se abre encima, sin salir del inicio |
 
@@ -134,7 +134,7 @@ En computadora la experiencia es distinta:
 
 - Hay un **menú lateral izquierdo** permanente. Arriba, al lado del nombre, está el mismo ícono para compartir la app.
 - Las secciones se despliegan:
-  - **Canciones** → Cancionero, Favoritas, Solicitar canción
+  - **Canciones** → Cancionero, Favoritas, Solicitar Canción/Revisión
   - **Individual**
   - **Salas**
   - **Herramientas** → Afinador
@@ -337,23 +337,28 @@ Al ver una canción:
 
 Para quien quiere una canción que no está y no quiere (o no puede) usar el editor: la pide y un **agente de IA** la carga al Cancionero.
 
-- Se entra desde la tarjeta **Solicitar canción** del inicio (celular) o desde **Canciones** en el menú de la computadora.
+- Se entra desde la tarjeta **Solicitar Canción/Revisión** del inicio (celular) o desde **Canciones** en el menú de la computadora.
 - **Todos ven la lista**, también sin cuenta. Para pedir hay que tener cuenta: el botón **+** le dice al invitado *"Para pedir canciones, iniciá sesión"* y lo lleva a entrar.
-- **Pestaña Pendientes:** las canciones pedidas, por orden de llegada, con la foto de quien la pidió. Las propias aparecen resaltadas con la marca **Tuya**.
-- **Pestaña Procesadas:** no se borra nunca; muestra lo que la app ya entregó. Estados:
+- La pantalla se llama **Solicitudes/revisiones**.
+- **Pestaña Pedidos:** las canciones nuevas pedidas, por orden de llegada, con la foto de quien la pidió. Las propias aparecen resaltadas con la marca **Tuya**.
+- **Pestaña Revisiones:** avisos de canciones que ya están y están mal guardadas. También con la foto de quien avisó y la marca **Tuya**. El aviso se hace desde la canción, con **Solicitar revisión** (en celeste). La pantallita se llama **Solicitar Revisión**, el botón dice **Avisar**, y hay que contar qué está mal. No aparece en las canciones que ya tienen el sello de validación. Si esa canción ya tiene un aviso abierto, no deja sumar otro.
+- **Pestaña Procesadas:** no se borra nunca. Junta los dos tipos. Cada fila dice si es canción nueva o revisión, y en qué terminó.
 
-| Estado | Qué ve la persona |
-|--------|-------------------|
-| **Ya está** | La canción se cargó a su nombre: su foto aparece en el Cancionero. Tocarla la abre |
-| **Ya estaba** | Ya la había cargado otra persona: la canción está, pero no a su nombre. Tocarla la abre |
-| **En revisión** | El agente no pudo; la revisa el dueño |
-| **No se pudo** | El dueño decidió que no se puede cargar |
+| Tipo | Estado | Qué ve la persona |
+|------|--------|-------------------|
+| Canción nueva | **Ya está** | Se cargó a su nombre. Tocarla la abre |
+| Canción nueva | **Ya estaba** | Ya la había cargado otra persona. Tocarla la abre |
+| Canción nueva | **En revisión** | El agente no pudo; la cierra el dueño |
+| Canción nueva | **No se pudo** | El dueño decidió que no se puede cargar |
+| Revisión | **Corregida** | Se arregló, o ya estaba bien. Tocarla abre la canción |
+| Revisión | **Quedó así** | Se miró y se dejó, con la frase de por qué. Tocarla abre la canción |
+| Revisión | **En revisión** | Quedó para el dueño. Tocarla abre la canción |
 
-- **Pedir (botón +):** **Canción** y **Artista**, ambos obligatorios. Mientras se escribe el artista, se sugieren los artistas ya cargados (también por otros nombres); si no aparece, se usa lo escrito. Si la canción ya está en el Cancionero o ya fue pedida, no deja pedirla y muestra cuál encontró (con **Verla** si está en el Cancionero). No hay límite de pedidos ni votos.
-- **Campanita propia** en la tarjeta del inicio: se enciende cuando una canción pedida queda **Ya está**, **Ya estaba** o **No se pudo**. Se apaga al abrir la pantalla.
-- **Sin señal:** se puede ver la última lista guardada y pedir; el pedido queda guardado en el celular (*"Sin enviar"*) y se manda cuando vuelve la señal. Si mientras tanto alguien la pidió o la cargó, avisa que ya estaba.
-- **Solo dueño — pestaña Revisar:** las que el agente no pudo cargar. Por cada una: **Cargar en editor** (al guardar queda vinculada y a nombre de quien la pidió), **Ya está cargada** (elegir la canción del Cancionero) o **No se puede**.
-- El agente trabaja con una regla fija (`docs/agente-solicitudes.md`), la dispare el dueño a mano o una tarea programada.
+- **Pedir (botón +):** sigue siendo pedir una **canción nueva**. **Canción** y **Artista**, ambos obligatorios. Mientras se escribe el artista, se sugieren los artistas ya cargados (también por otros nombres); si no aparece, se usa lo escrito. Si la canción ya está en el Cancionero o ya fue pedida, no deja pedirla y muestra cuál encontró (con **Verla** si está en el Cancionero). No hay límite de pedidos ni votos. El aviso de revisión no sale de este botón: sale de la canción.
+- **Campanita propia** en la tarjeta del inicio: se enciende cuando una canción pedida queda **Ya está**, **Ya estaba** o **No se pudo**, o cuando una revisión queda **Corregida** o **Quedó así**. Al abrir la pantalla se apaga y, si había aviso, se muestra **Procesadas**.
+- **Sin señal:** se puede ver la última lista guardada, pedir una canción y avisar una revisión. Lo que no se pudo enviar queda en el celular (*"Sin enviar"*) y se manda cuando vuelve la señal. Si mientras tanto alguien la pidió, la cargó o ya avisó esa canción, avisa que ya estaba.
+- **Solo dueño — pestaña Para mí:** lo que le toca cerrar. De una canción nueva que el agente no pudo: **Cargar en editor** (al guardar queda vinculada y a nombre de quien la pidió), **Ya está cargada** o **No se puede**. De una revisión: **Corregir** (al guardar queda corregida), **Ya quedó bien** o **Quedó así** (con la frase de por qué).
+- El agente de canciones nuevas trabaja con una regla fija (`docs/agente-solicitudes.md`), la dispare el dueño a mano o una tarea programada. Las revisiones las cierra el dueño desde **Para mí**.
 
 ---
 
@@ -397,7 +402,7 @@ El editor permite **crear canciones nuevas** y **editar canciones del Cancionero
 
 Al elegir dónde colocar un acorde, aparece una marca naranja temporal en ese punto mientras se abre el selector.
 
-**Cómo se escriben los acordes:** además de mayor, menor, 7, m7, maj7, sus2, sus4, dim y 6, hay **quinta** (SI5) y **aumentado** (FA#aug). La **nota sumada** (2, 4, 6, 9, 11 o 13) se elige en el selector y se dibuja chica, abajo y pegada: SOLadd4 se ve SOL₄, DO9 se ve DO7₉, LAm9 se ve LAm7₉. Al leer una letra, «E4» se toma como MIsus4, «RE2» como REsus2 y los bemoles como sostenidos (SOLb → FA#, SIb → LA#).
+**Cómo se escriben los acordes:** mayor, menor, 7, m7, maj7, dim y **quinta** (SI5). La **nota sumada** (2, 4, 6, 9, 11 o 13) se elige en el selector y se dibuja chica, abajo y pegada. Sus y add son esa misma nota: DOsus4, DOadd4 y DO4 se ven DO₄. DO9 se ve DO7₉, LAm9 se ve LAm7₉. Al leer una letra, los bemoles pasan a sostenidos (SOLb → FA#, SIb → LA#).
 
 ### 10.4 Acciones por renglón
 
@@ -966,7 +971,8 @@ Todos los usuarios con cuenta tienen las mismas capacidades generales, con estas
 | Guardar en Favoritas | No | Sí | Sí | Sí |
 | Ver solicitudes de canciones | Sí | Sí | Sí | Sí |
 | Solicitar canción | No | Sí | Sí | Sí |
-| Revisar solicitudes que el agente no pudo | No | Sí | No | No |
+| Avisar que una canción está mal | No | Sí | Sí | Sí |
+| Pestaña Para mí (cerrar lo que quedó abierto) | No | Sí | No | No |
 | Entrenador de canciones (versión propia) | No | Sí, privada | Sí, privada | Sí, privada |
 
 ---

@@ -24,6 +24,7 @@ import type { LetraZoomLevel } from "@/lib/letra-zoom";
 import { LETRA_ZOOM_MAX_LEVEL, LETRA_ZOOM_MIN_LEVEL } from "@/lib/letra-zoom";
 import type { NotacionAcordes } from "@/lib/notacion-acordes";
 import { AudioLines, Eye, EyeOff, NotebookPen, Pause, Pencil, Play, SquarePlay, X } from "lucide-react";
+import type { ReactNode } from "react";
 
 const LECTURA_CARD_CLASS =
   "rounded-xl border border-border/30 bg-bg-card px-3 py-3";
@@ -67,6 +68,8 @@ type CifradoLecturaSidePanelProps = {
     nombre: string;
     artista?: string | null;
   };
+  /** Debajo del artista. En el Cancionero, el aviso de que la canción está mal. */
+  extraEncabezado?: ReactNode;
   onCerrar?: () => void;
   zoom?: {
     level: LetraZoomLevel;
@@ -126,6 +129,7 @@ export default function CifradoLecturaSidePanel({
   temaLectura,
   onTemaLecturaChange,
   encabezado,
+  extraEncabezado,
   onCerrar,
   zoom,
   onVideo,
@@ -447,6 +451,7 @@ export default function CifradoLecturaSidePanel({
                     {encabezado.artista}
                   </p>
                 ) : null}
+                {extraEncabezado}
               </div>
               {onCerrar ? (
                 <TapButton

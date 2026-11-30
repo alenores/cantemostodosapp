@@ -12,7 +12,7 @@ import type { NotaIndex } from "@/lib/cifrado";
 import type { LetraZoomLevel } from "@/lib/letra-zoom";
 import type { NotacionAcordes } from "@/lib/notacion-acordes";
 import type { CancionCifradoDetalle } from "@/types";
-import { useEffect, type CSSProperties, type RefObject } from "react";
+import { useEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 export type LecturaCompasPlaybackState = {
   hasCompases: boolean;
@@ -58,6 +58,7 @@ type LetraCifradoLecturaShellProps = {
     nombre: string;
     artista?: string | null;
   };
+  extraEncabezado?: ReactNode;
   onCerrar?: () => void;
   zoom?: {
     level: LetraZoomLevel;
@@ -94,6 +95,7 @@ export default function LetraCifradoLecturaShell({
   temaLectura,
   onTemaLecturaChange,
   encabezado,
+  extraEncabezado,
   onCerrar,
   zoom,
   onVideo,
@@ -209,6 +211,7 @@ export default function LetraCifradoLecturaShell({
         temaLectura={temaLectura}
         onTemaLecturaChange={onTemaLecturaChange}
         encabezado={encabezado}
+        extraEncabezado={extraEncabezado}
         onCerrar={onCerrar}
         zoom={zoom}
         onVideo={onVideo}

@@ -9,6 +9,7 @@ import {
   prepararRevisionLocal,
   type CancioneroLocalRecord,
 } from "@/lib/offline/cancionero-store";
+import { conReintentos } from "@/lib/offline/reintentar";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -117,9 +118,13 @@ export async function downloadCancioneroUpdates(
 
   for (let from = 0; from < pending.length; from += DOWNLOAD_BATCH_SIZE) {
     const ids = pending.slice(from, from + DOWNLOAD_BATCH_SIZE).map((row) => row.id);
-    const { data, error } = await supabase.from("canciones_guardadas")
-      .select(SONG_COLUMNS).is("sala_id", null).in("id", ids);
-    if (error) throw error;
+    // Con tope y reintento: si la persona sale de la app a mitad de camino, al volver sigue (2026-12-01).
+    const data = await conReintentos(async (signal) => {
+      const { data, error } = await supabase.from("canciones_guardadas")
+        .select(SONG_COLUMNS).is("sala_id", null).in("id", ids).abortSignal(signal);
+      if (error) throw error;
+      return data;
+    });
     if (data?.length !== ids.length || new Set(data.map((row) => row.id)).size !== ids.length ||
         data.some((row) => !ids.includes(row.id) || !fechaIsoCancionero(row.updated_at) || !cancionLocalEstaCompleta(row))) {
       throw new Error("La descarga quedó incompleta. Tu Cancionero anterior sigue disponible.");

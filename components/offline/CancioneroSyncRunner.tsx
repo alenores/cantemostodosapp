@@ -1,6 +1,6 @@
 "use client";
 
-import { useCancioneroSync } from "@/hooks/useCancioneroSync";
+import { useCancioneroSync, type PasoPreparacion } from "@/hooks/useCancioneroSync";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useHardwareBack } from "@/hooks/useHardwareBack";
@@ -8,9 +8,24 @@ import { CheckCircle2, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CancioneroNovedadesContext } from "./CancioneroNovedadesContext";
 
+function textoDescarga(
+  preparacion: PasoPreparacion | null,
+  progress: { completed: number; total: number },
+): string {
+  if (!preparacion) return `Descargando ${progress.completed} de ${progress.total}…`;
+  if (preparacion.tipo === "fotos") {
+    return preparacion.total > 0
+      ? `Guardando fotos de artistas: ${preparacion.completed} de ${preparacion.total}…`
+      : "Revisando fotos de artistas…";
+  }
+  return preparacion.total > 0
+    ? `Preparando las pantallas para usar sin conexión: ${preparacion.completed} de ${preparacion.total}…`
+    : "Preparando las pantallas para usar sin conexión…";
+}
+
 export default function CancioneroSyncRunner({ children }: { children: ReactNode }) {
   const {
-    plan, checking, downloading, preparingOffline, ready, error, progress,
+    plan, checking, downloading, preparacion, ready, error, progress,
     check, download, dismissReady,
   } = useCancioneroSync();
   const online = useOnlineStatus();
@@ -118,9 +133,7 @@ export default function CancioneroSyncRunner({ children }: { children: ReactNode
           {!online ? <p className="mb-3 text-sm text-text-muted">Conectate para descargar. Tu copia anterior sigue disponible.</p> : null}
           {downloading ? (
             <p className="mb-3 text-sm" role="status">
-              {preparingOffline
-                ? "Preparando las pantallas para usar sin conexión…"
-                : `Descargando ${progress.completed} de ${progress.total}…`}
+              {textoDescarga(preparacion, progress)}
             </p>
           ) : null}
           {ready ? (

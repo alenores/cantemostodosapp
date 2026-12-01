@@ -139,3 +139,14 @@ Cuando Ale dice «procesá los pedidos» (o «las solicitudes»):
 - Si hay que corregir una canción, se corrige **en el mismo registro** (UPDATE de letra/cifrado), nunca
   borrándola y cargándola de nuevo: al borrarla se borra también la revisión.
 - Cada patrón que se acuerde con Ale se anota en esta sección antes de cerrar la sesión.
+
+**Patrones acordados con Ale:**
+
+1. **Estrofas sin acordes** (la fuente pone acordes solo en la primera estrofa y las demás «se tocan
+   igual»): copiar los acordes de la primera estrofa a las otras, renglón por renglón, en el mismo lugar.
+   Mostrarle a Ale la canción armada antes de guardarla. Caso: «¿A dónde van?» (Silvio Rodríguez, 1937).
+2. **Frase cortada** (una frase que en las otras estrofas va en un renglón aparece partida en dos, y la
+   estrofa queda con un renglón de más): **mostrársela a Ale** y que confirme si está cortada. Solo con su
+   OK se une en un renglón; si no confirma, se deja como estaba cargada.
+3. **Otra fuente con otra versión** (otro tono, otros acordes): no reemplazar sin que Ale la vea. En
+   «¿A dónde van?» la de Ultimate Guitar estaba mal y se descartó.

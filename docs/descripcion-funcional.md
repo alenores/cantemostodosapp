@@ -857,7 +857,8 @@ La primera vez se necesita **conexión a internet** para abrir la app. La **prim
 - **Descargar todo** acepta todas las novedades juntas. No hay casillas ni elección por canción.
 - **Más tarde**, la **X** y tocar fuera del modal cierran el listado sin descargar; las novedades siguen disponibles. Durante la descarga y preparación estos cierres quedan bloqueados hasta que termine o se informe un error.
 - Solo se descargan las canciones nuevas o modificadas. Las demás no se vuelven a bajar ni se borran.
-- Durante la descarga se muestra el progreso. La copia anterior se conserva hasta completar y guardar las novedades.
+- Durante la descarga se muestra el progreso de cada paso: canciones (**Descargando X de Y**), fotos de artistas (**Guardando fotos de artistas: X de Y**) y pantallas para usar sin conexión (**Preparando las pantallas…: X de Y**). La copia anterior se conserva hasta completar y guardar las novedades.
+- Ningún paso puede quedar esperando para siempre: cada pedido tiene un tiempo máximo y se reintenta solo. Si la persona sale de la app o bloquea el celular en plena descarga, el paso se frena y, al volver, sigue desde donde estaba (en iPhone esto dejaba la ventana clavada en «Preparando…»). Si el teléfono cierra la app del todo mientras está en segundo plano, la descarga se pierde y queda la campanita para reintentar.
 - Si falla la conexión o el guardado, se avisa y el usuario puede reintentar. Recuperar conexión no reanuda una descarga sin confirmación.
 - Guardar o editar una canción vuelve a comprobar las novedades; no dispara una descarga completa.
 - Las copias antiguas a las que les falten acordes o compases se ofrecen como actualizaciones aunque su fecha coincida. Al aceptar se repara solamente el contenido incompleto. Las canciones con compases y sin acordes también se muestran sin conexión.

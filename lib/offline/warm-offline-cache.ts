@@ -1,3 +1,4 @@
+import { conReintentos } from "@/lib/offline/reintentar";
 import {
   OFFLINE_SHELL_CACHE,
   OFFLINE_SHELL_URLS,
@@ -6,27 +7,53 @@ import {
 /** Rutas que deben quedar guardadas en el celular para abrir sin internet. */
 export const OFFLINE_WARM_ROUTES = [...OFFLINE_SHELL_URLS, "/manifest.json"] as const;
 
+/** Avance del guardado: cuántas pantallas ya terminaron (bien o mal) de cuántas. */
+export type ProgresoPantallas = (completed: number, total: number) => void;
+
+/**
+ * Tope de cada pantalla (2026-12-01). Antes no había: en iPhone, si la persona salía de la app en
+ * plena descarga, una pantalla podía quedar esperando para siempre y la ventana de novedades se
+ * clavaba en «Preparando…». Ver `lib/offline/reintentar.ts`.
+ */
+const TOPE_PANTALLA_MS = 20_000;
+
+const escuchasProgreso = new Set<ProgresoPantallas>();
+
+function avisarProgreso(completed: number, total: number) {
+  for (const escucha of escuchasProgreso) escucha(completed, total);
+}
+
+async function guardarUnaPantalla(url: string, cache: Cache | null): Promise<boolean> {
+  try {
+    await conReintentos(async (signal) => {
+      const response = await fetch(url, {
+        credentials: "include",
+        cache: "reload",
+        signal,
+      });
+      if (!response.ok) throw new Error(`La pantalla ${url} respondió ${response.status}.`);
+      if (cache) await cache.put(url, response.clone());
+    }, { topeMs: TOPE_PANTALLA_MS });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function fetchWarmRoutes(urls: readonly string[]): Promise<boolean> {
   const cache =
     typeof caches !== "undefined"
       ? await caches.open(OFFLINE_SHELL_CACHE)
       : null;
 
+  let completed = 0;
+  avisarProgreso(0, urls.length);
   const results = await Promise.all(
     urls.map(async (url) => {
-      try {
-        const response = await fetch(url, {
-          credentials: "include",
-          cache: "reload",
-        });
-
-        if (cache && response.ok) {
-          await cache.put(url, response.clone());
-        }
-        return response.ok;
-      } catch {
-        return false;
-      }
+      const ok = await guardarUnaPantalla(url, cache);
+      completed += 1;
+      avisarProgreso(completed, urls.length);
+      return ok;
     }),
   );
 
@@ -83,19 +110,25 @@ export async function olvidarPantallasGuardadas(): Promise<void> {
 }
 
 export async function warmOfflineCache(
-  { force = false }: { force?: boolean } = {},
+  { force = false, onProgress }: { force?: boolean; onProgress?: ProgresoPantallas } = {},
 ): Promise<boolean> {
   if (typeof window === "undefined" || !navigator.onLine) {
     return false;
   }
 
-  if (guardadoEnCurso) {
-    if (!force) return guardadoEnCurso;
-    await guardadoEnCurso.catch(() => false);
-    if (guardadoEnCurso) return guardadoEnCurso;
-  } else if (!force && Date.now() - ultimoGuardadoOk < PAUSA_ENTRE_GUARDADOS_MS) {
-    return true;
-  }
+  /** Quien mira el avance ve también el de un guardado de fondo que esté en curso. */
+  if (onProgress) escuchasProgreso.add(onProgress);
+  try {
+    if (guardadoEnCurso) {
+      if (!force) return await guardadoEnCurso;
+      await guardadoEnCurso.catch(() => false);
+      if (guardadoEnCurso) return await guardadoEnCurso;
+    } else if (!force && Date.now() - ultimoGuardadoOk < PAUSA_ENTRE_GUARDADOS_MS) {
+      return true;
+    }
 
-  return guardarPantallas();
+    return await guardarPantallas();
+  } finally {
+    if (onProgress) escuchasProgreso.delete(onProgress);
+  }
 }

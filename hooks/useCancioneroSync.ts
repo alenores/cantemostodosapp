@@ -21,13 +21,23 @@ import { warmOfflineCache } from "@/lib/offline/warm-offline-cache";
 import { createClient } from "@/lib/supabase/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/**
+ * Último paso de la descarga, con su contador (2026-12-01). Antes decía solo «Preparando…» y, si
+ * tardaba, parecía clavado.
+ */
+export type PasoPreparacion = {
+  tipo: "fotos" | "pantallas";
+  completed: number;
+  total: number;
+};
+
 export function useCancioneroSync() {
   const [plan, setPlan] = useState<CancioneroUpdatePlan | null>(null);
   const [checking, setChecking] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
-  const [preparingOffline, setPreparingOffline] = useState(false);
+  const [preparacion, setPreparacion] = useState<PasoPreparacion | null>(null);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const busy = useRef(false);
   const checkRequested = useRef(false);
@@ -81,9 +91,17 @@ export function useCancioneroSync() {
       await downloadCancioneroUpdates(createClient(), plan, (completed, total) => {
         setProgress({ completed, total });
       });
-      setPreparingOffline(true);
-      await syncArtistaFotos(createClient());
-      const offlineReady = await warmOfflineCache({ force: true });
+      setPreparacion({ tipo: "fotos", completed: 0, total: 0 });
+      await syncArtistaFotos(createClient(), (completed, total) => {
+        setPreparacion({ tipo: "fotos", completed, total });
+      });
+      setPreparacion({ tipo: "pantallas", completed: 0, total: 0 });
+      const offlineReady = await warmOfflineCache({
+        force: true,
+        onProgress: (completed, total) => {
+          setPreparacion({ tipo: "pantallas", completed, total });
+        },
+      });
       if (!offlineReady) {
         throw new Error("offline-preparation-incomplete");
       }
@@ -97,7 +115,7 @@ export function useCancioneroSync() {
       return false;
     } finally {
       busy.current = false;
-      setPreparingOffline(false);
+      setPreparacion(null);
       setDownloading(false);
       // Solo vuelve a consultar títulos y versiones, nunca reintenta la descarga automáticamente.
       if (downloaded) void check();
@@ -141,7 +159,7 @@ export function useCancioneroSync() {
   }, [check]);
 
   return {
-    plan, checking, downloading, preparingOffline, ready, error, progress,
+    plan, checking, downloading, preparacion, ready, error, progress,
     check, download, dismissReady: () => setReady(false),
   };
 }

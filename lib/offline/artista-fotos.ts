@@ -4,6 +4,7 @@ import {
   isOfflineBrowser,
   type ArtistaFotoLocalRecord,
 } from "@/lib/offline/offline-db";
+import { conReintentos } from "@/lib/offline/reintentar";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const ARTISTAS_FOTOS_EVENT = "artistas-fotos-guardadas";
@@ -11,7 +12,22 @@ export const ARTISTAS_FOTOS_EVENT = "artistas-fotos-guardadas";
 const TAMANO_MAX = 128;
 const EN_PARALELO = 6;
 
+/**
+ * Topes (2026-12-01): sin ellos, una foto que no terminaba de bajar (por ejemplo, en iPhone al salir
+ * de la app en plena descarga) dejaba clavada la ventana de novedades. Ver `lib/offline/reintentar.ts`.
+ */
+const TOPE_FOTO_MS = 15_000;
+const TOPE_LISTA_MS = 20_000;
+
+/** Avance: cuántas fotos ya terminaron (bien o mal) de cuántas había que bajar. */
+export type ProgresoFotos = (completed: number, total: number) => void;
+
 let enCurso: Promise<void> | null = null;
+const escuchasProgreso = new Set<ProgresoFotos>();
+
+function avisarProgreso(completed: number, total: number) {
+  for (const escucha of escuchasProgreso) escucha(completed, total);
+}
 
 function avisar() {
   if (typeof window === "undefined") return;
@@ -49,13 +65,16 @@ async function traerArtistas(supabase: SupabaseClient): Promise<ArtistaFotoLocal
   const filas: ArtistaFotoLocalRecord[] = [];
   const pagina = 500;
   for (let desde = 0; ; desde += pagina) {
-    const { data, error } = await supabase
-      .from("artistas")
-      .select("id, nombre, avatar_url")
-      .order("id", { ascending: true })
-      .range(desde, desde + pagina - 1);
-    if (error) throw error;
-    const lote = data ?? [];
+    const lote = await conReintentos(async (signal) => {
+      const { data, error } = await supabase
+        .from("artistas")
+        .select("id, nombre, avatar_url")
+        .order("id", { ascending: true })
+        .range(desde, desde + pagina - 1)
+        .abortSignal(signal);
+      if (error) throw error;
+      return data ?? [];
+    }, { topeMs: TOPE_LISTA_MS });
     filas.push(
       ...lote.map((fila) => ({
         id: fila.id,
@@ -96,11 +115,13 @@ async function achicar(blob: Blob): Promise<Blob> {
 
 async function bajarFoto(url: string): Promise<Blob | null> {
   try {
-    const respuesta = await fetch(url);
-    if (!respuesta.ok) return null;
-    const blob = await respuesta.blob();
-    if (!blob.type.startsWith("image/")) return null;
-    return achicar(blob);
+    return await conReintentos(async (signal) => {
+      const respuesta = await fetch(url, { signal });
+      if (!respuesta.ok) return null;
+      const blob = await respuesta.blob();
+      if (!blob.type.startsWith("image/")) return null;
+      return achicar(blob);
+    }, { intentos: 2, topeMs: TOPE_FOTO_MS });
   } catch {
     return null;
   }
@@ -150,6 +171,7 @@ async function sincronizar(supabase: SupabaseClient): Promise<void> {
     pendientes.push({ indice, url: remoto.avatar_url });
   }
 
+  avisarProgreso(0, pendientes.length);
   for (let desde = 0; desde < pendientes.length; desde += EN_PARALELO) {
     const lote = pendientes.slice(desde, desde + EN_PARALELO);
     const fotos = await Promise.all(lote.map((item) => bajarFoto(item.url)));
@@ -163,6 +185,7 @@ async function sincronizar(supabase: SupabaseClient): Promise<void> {
         incompleta: false,
       };
     });
+    avisarProgreso(Math.min(desde + EN_PARALELO, pendientes.length), pendientes.length);
   }
 
   const idsRemotos = new Set(remotos.map((fila) => fila.id));
@@ -183,11 +206,23 @@ async function sincronizar(supabase: SupabaseClient): Promise<void> {
   avisar();
 }
 
-/** Baja las fotos que faltan o cambiaron. Si ya están, no vuelve a bajarlas. */
-export function syncArtistaFotos(supabase: SupabaseClient): Promise<void> {
-  if (enCurso) return enCurso;
-  enCurso = sincronizar(supabase).finally(() => {
-    enCurso = null;
-  });
-  return enCurso;
+/**
+ * Baja las fotos que faltan o cambiaron. Si ya están, no vuelve a bajarlas. Quien pasa `onProgress`
+ * ve el avance, también el de una bajada de fondo que ya estuviera en curso.
+ */
+export async function syncArtistaFotos(
+  supabase: SupabaseClient,
+  onProgress?: ProgresoFotos,
+): Promise<void> {
+  if (onProgress) escuchasProgreso.add(onProgress);
+  try {
+    if (!enCurso) {
+      enCurso = sincronizar(supabase).finally(() => {
+        enCurso = null;
+      });
+    }
+    await enCurso;
+  } finally {
+    if (onProgress) escuchasProgreso.delete(onProgress);
+  }
 }

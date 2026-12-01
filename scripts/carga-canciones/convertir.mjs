@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const jiti = createJiti(import.meta.url, { alias: { "@": RAIZ } });
-const { parseLetraTradicional, getPrimerAcordeOrdenado, isChordLine } = await jiti.import(
+const { parseLetraTradicional, getPrimerAcordeOrdenado } = await jiti.import(
   join(RAIZ, "lib/cifrado-import.ts"),
 );
 const { parseAcordeToken } = await jiti.import(join(RAIZ, "lib/notacion-acordes.ts"));
@@ -104,7 +104,9 @@ function acordesEnLaLetra(letra) {
     const tokens = sinRotulo.split(/\s+/).filter((t) => t && !/^\(?x\s*\d+\)?$/i.test(t));
     if (tokens.length === 0) return;
     const acordes = tokens.filter((t) => parseAcordeToken(t.replace(/[(),]/g, "")));
-    if (isChordLine(linea) || (acordes.length >= 1 && acordes.length >= tokens.length * 0.6)) {
+    // Solo cuenta si casi todo el renglón son acordes. Palabras de la letra que también son notas
+    // («la mano amiga», «mi corazón», «si te vas») no lo convierten en renglón de acordes.
+    if (acordes.length >= 1 && acordes.length >= tokens.length * 0.8) {
       avisos.push(`Renglón ${i}: parece tener acordes dentro del texto → «${linea.trim()}»`);
     }
   });

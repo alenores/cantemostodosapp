@@ -1202,7 +1202,7 @@ export default function CancioneroPageClient({
                   renderItem={(cancion, index) => (
                     <div
                       className={`min-w-0 max-w-full${
-                        activeCardId === cancion.id ? " relative z-30" : ""
+                        activeCardId === cancion.id ? " relative z-50" : ""
                       }${cascadeActive ? " cancionero-item-cascade" : ""}`}
                       style={
                         cascadeActive

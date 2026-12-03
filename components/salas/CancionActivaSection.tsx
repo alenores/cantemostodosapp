@@ -221,6 +221,8 @@ type CancionActivaSectionProps = {
   onAfinadorLectura?: () => void;
   onVideoLectura?: () => void;
   videoLecturaAbierto?: boolean;
+  /** Al final de los controles de la canción, en la pantalla grande. */
+  pieLectura?: ReactNode;
   /** En Individual el nombre va en la tarjeta de abajo, no en el chip de arriba. */
   mostrarChipLectura?: boolean;
   /** La tarjeta de la fila está fuera de esta sección: no reservar el borde inferior. */
@@ -292,6 +294,7 @@ export default function CancionActivaSection({
   onAfinadorLectura,
   onVideoLectura,
   videoLecturaAbierto = false,
+  pieLectura = null,
   mostrarChipLectura = true,
   barraExterna = false,
 }: CancionActivaSectionProps) {
@@ -484,6 +487,7 @@ export default function CancionActivaSection({
         videoAbierto={videoLecturaAbierto}
         temaLectura={temaLectura}
         onTemaLecturaChange={onTemaLecturaChange}
+        pie={pieLectura}
       />
     ) : null;
 
@@ -586,6 +590,7 @@ export default function CancionActivaSection({
                   onAfinador={onAfinadorLectura}
                   onVideo={onVideoLectura}
                   videoAbierto={videoLecturaAbierto}
+                  pie={pieLectura}
                 />
               ) : (
                 <div className="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col lg:flex-row">

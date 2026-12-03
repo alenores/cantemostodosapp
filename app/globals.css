@@ -1460,6 +1460,31 @@ html.splash-active .presentacion {
   animation: sala-lectura-fab-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+@keyframes grabar-onda {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.grabar-onda {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid #f03a32;
+  pointer-events: none;
+  animation: grabar-onda 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.grabar-onda-tarde {
+  animation-delay: 0.9s;
+}
+
 @keyframes cancionero-action-fab-in {
   from {
     opacity: 0;
@@ -1585,6 +1610,7 @@ html.splash-active .presentacion {
   .cancionero-skeleton-eq-bar,
   .cancionero-item-cascade,
   .sala-lectura-fab-item,
+  .grabar-onda,
   .cancionero-action-fab-item,
   .sala-cola-aviso-in,
   .sala-cola-aviso-out,

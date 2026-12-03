@@ -110,6 +110,27 @@ function esPalabraMinuscula(token: string): boolean {
 }
 
 /**
+ * Se cuelan al copiar desde una página y no se ven (espacio de ancho cero).
+ * Si se marcan en rojo, el aviso aparece y en la letra no hay nada que corregir.
+ */
+const CARACTER_INVISIBLE = /[\u00AD\u200B-\u200D\u2060\uFEFF\u180E]/;
+
+function bordeVisible(token: string): { desde: number; hasta: number } {
+  let desde = 0;
+  let hasta = token.length;
+
+  while (desde < hasta && CARACTER_INVISIBLE.test(token.charAt(desde))) {
+    desde += 1;
+  }
+
+  while (hasta > desde && CARACTER_INVISIBLE.test(token.charAt(hasta - 1))) {
+    hasta -= 1;
+  }
+
+  return { desde, hasta };
+}
+
+/**
  * El tramo más largo que ya es un acorde. `desde`/`hasta` marcan ese tramo
  * dentro de la palabra original (los corchetes de afuera no entran).
  */
@@ -157,9 +178,16 @@ function reconocerEnPalabra(
  */
 function clasificarTokensRenglon(line: string): TokenRenglon[] {
   return tokenizeChordLine(line).map(({ token, start }) => {
-    const inicio = /^[[(>]+/.exec(token)?.[0].length ?? 0;
-    const interior = token.slice(inicio).replace(/[\])]+$/, "");
-    const reconocido = reconocerEnPalabra(token);
+    const borde = bordeVisible(token);
+    const limpio = token.slice(borde.desde, borde.hasta);
+
+    if (!limpio) {
+      return { tipo: "texto", start, token };
+    }
+
+    const inicio = /^[[(>]+/.exec(limpio)?.[0].length ?? 0;
+    const interior = limpio.slice(inicio).replace(/[\])]+$/, "");
+    const reconocido = reconocerEnPalabra(limpio);
 
     if (reconocido) {
       return {
@@ -167,16 +195,16 @@ function clasificarTokensRenglon(line: string): TokenRenglon[] {
         start,
         token,
         acorde: reconocido.acorde,
-        desde: reconocido.desde,
-        hasta: reconocido.hasta,
+        desde: borde.desde + reconocido.desde,
+        hasta: borde.desde + reconocido.hasta,
       };
     }
 
     if (
-      interior !== token ||
-      ACOMPANANTE_PATTERN.test(token) ||
+      interior !== limpio ||
+      ACOMPANANTE_PATTERN.test(limpio) ||
       ACOMPANANTE_PATTERN.test(interior) ||
-      NOTA_SUELTA_PATTERN.test(token)
+      NOTA_SUELTA_PATTERN.test(limpio)
     ) {
       return { tipo: "texto", start, token };
     }
@@ -218,6 +246,8 @@ export type RevisionIngresoAcorde = {
   fragmentos: FragmentoIngreso[];
   hayRojo: boolean;
   hayAmarillo: boolean;
+  /** Palabras que no se entienden, en el orden en que aparecen. */
+  rojos: string[];
 };
 
 export const AVISO_ACORDE_EN_ROJO =
@@ -265,6 +295,7 @@ function fragmentosDeToken(item: TokenRenglon): FragmentoIngreso[] {
 export function revisarIngresoAcorde(text: string): RevisionIngresoAcorde {
   const lineas = text.split("\n");
   const fragmentos: FragmentoIngreso[] = [];
+  const rojos: string[] = [];
   let hayRojo = false;
   let hayAmarillo = false;
 
@@ -290,6 +321,7 @@ export function revisarIngresoAcorde(text: string): RevisionIngresoAcorde {
 
         if (parte.tipo === "rojo") {
           hayRojo = true;
+          rojos.push(parte.texto);
         }
 
         if (parte.tipo === "amarillo") {
@@ -305,7 +337,7 @@ export function revisarIngresoAcorde(text: string): RevisionIngresoAcorde {
     }
   });
 
-  return { fragmentos, hayRojo, hayAmarillo };
+  return { fragmentos, hayRojo, hayAmarillo, rojos };
 }
 
 /**

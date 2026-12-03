@@ -13,6 +13,7 @@ import type { CancionCancionero } from "@/types";
 import { Bookmark, Check, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
@@ -26,6 +27,44 @@ const ACTION_FAB_ANIM_MS = 220;
 const SUMAR_FAB_LABEL = "Guardar en Favoritas";
 const QUITAR_FAB_LABEL = "Quitar de Favoritas";
 const SUMAR_FAB_LABEL_VISIBLE_MS = 2000;
+const ACTION_STACK_MARGIN_PX = 8;
+
+/** Deja los botones de la tarjeta debajo de la búsqueda y arriba de la barra inferior. */
+function placeActionStack(card: HTMLElement, actions: HTMLElement) {
+  const cardRect = card.getBoundingClientRect();
+  const height = actions.offsetHeight;
+
+  if (height <= 0) {
+    return;
+  }
+
+  const sticky = document.querySelector(".cancionero-busqueda-fija");
+  const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : 0;
+  const footer = document.querySelector("footer.fixed");
+  const limitBottom = footer
+    ? footer.getBoundingClientRect().top
+    : window.innerHeight;
+  const minTop = stickyBottom + ACTION_STACK_MARGIN_PX - cardRect.top;
+  const maxTop = limitBottom - ACTION_STACK_MARGIN_PX - cardRect.top - height;
+  const centered = (cardRect.height - height) / 2;
+
+  let top = centered;
+
+  if (top < minTop) {
+    top = minTop;
+  }
+
+  if (top > maxTop) {
+    top = maxTop;
+  }
+
+  if (minTop > maxTop) {
+    top = minTop;
+  }
+
+  actions.style.top = `${top}px`;
+  actions.style.transform = "none";
+}
 
 type ActionButton = {
   key: string;
@@ -85,6 +124,8 @@ export default function CancioneroItemCard({
   mostrarAvatarUsuario = true,
 }: CancioneroItemCardProps) {
   const autor = useAutor(cancion.user_id);
+  const cardRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const avatarUsuario = mostrarAvatarUsuario ? (autor?.avatar_url ?? null) : null;
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sumarLabelShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -350,13 +391,42 @@ export default function CancioneroItemCard({
     };
   }, [actionButtons.length, actionsOpen, hasSumarAction, isDesktop]);
 
+  useLayoutEffect(() => {
+    if (!actionsOpen || isDesktop) {
+      return;
+    }
+
+    function place() {
+      const card = cardRef.current;
+      const actions = actionsRef.current;
+
+      if (!card || !actions) {
+        return;
+      }
+
+      placeActionStack(card, actions);
+    }
+
+    place();
+    document.addEventListener("scroll", place, { capture: true, passive: true });
+    window.addEventListener("resize", place);
+
+    return () => {
+      document.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [actionButtons.length, actionsOpen, isDesktop, sumarLabelVisible]);
+
   return (
     <article
+      ref={cardRef}
       style={isPressed ? { transform: "scale(0.97)" } : undefined}
       className={`relative w-full min-w-0 max-w-full cursor-pointer touch-pan-y rounded-estandar border bg-bg-card p-3 select-none transition-transform duration-100 ease-out hover:border-text-faint/50 ${
-        actionsOpen || modoSeleccion
-          ? "z-30 border-accent/60 ring-1 ring-accent/30"
-          : "border-border-card"
+        actionsOpen
+          ? "z-50 border-accent/60 ring-1 ring-accent/30"
+          : modoSeleccion
+            ? "z-30 border-accent/60 ring-1 ring-accent/30"
+            : "border-border-card"
       }`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -558,7 +628,10 @@ export default function CancioneroItemCard({
             className="fixed inset-0 z-40 cursor-default border-0 bg-transparent outline-none"
             onClick={onCloseActions}
           />
-          <div className="absolute right-3 top-1/2 z-50 flex -translate-y-1/2 flex-col items-end gap-2">
+          <div
+            ref={actionsRef}
+            className="absolute right-3 top-3 z-50 flex flex-col items-end gap-2"
+          >
             {actionButtons.map(
               (
                 { key, label, className, icon: Icon, iconClassName, action },

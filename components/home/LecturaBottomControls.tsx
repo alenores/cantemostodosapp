@@ -12,6 +12,7 @@ import {
   getLecturaFixedRightCss,
 } from "@/lib/sala-layout";
 import { Pause, Play } from "lucide-react";
+import type { ReactNode } from "react";
 
 type LecturaBottomControlsProps = {
   showZoom?: boolean;
@@ -37,6 +38,8 @@ type LecturaBottomControlsProps = {
   showDesktopZoom?: boolean;
   /** Si la letra tiene una tarjeta abajo, los controles flotan por encima. */
   bottomCss?: string;
+  /** Encima del desplazamiento, en el celular. */
+  superior?: ReactNode;
 };
 
 export default function LecturaBottomControls({
@@ -61,6 +64,7 @@ export default function LecturaBottomControls({
   onAutoScrollDecelerate,
   showDesktopZoom = true,
   bottomCss,
+  superior = null,
 }: LecturaBottomControlsProps) {
   const showMobileCompasControls = hasCompases && !compasesOcultos;
   const showMobileAutoScroll =
@@ -76,6 +80,8 @@ export default function LecturaBottomControls({
         right: fixedRightCss ?? getLecturaFixedRightCss(),
       }}
     >
+      {superior ? <div className="lg:hidden">{superior}</div> : null}
+
       {hasCompases ? (
         <div className="flex flex-col items-end gap-2 lg:hidden">
           {!compasesOcultos ? (

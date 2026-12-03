@@ -20,6 +20,23 @@ type CifradoIngresoCampoProps = {
   className?: string;
 };
 
+function llevarMarcaALaVista(
+  marca: HTMLElement,
+  crece: boolean,
+  textarea: HTMLTextAreaElement | null,
+  inner: HTMLDivElement | null,
+) {
+  if (!crece && textarea && inner) {
+    const marcaCaja = marca.getBoundingClientRect();
+    const innerCaja = inner.getBoundingClientRect();
+    textarea.scrollTop = Math.max(0, marcaCaja.top - innerCaja.top - 32);
+    textarea.scrollLeft = Math.max(0, marcaCaja.left - innerCaja.left - 32);
+    return;
+  }
+
+  marca.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
 function TextoMarcado({
   value,
   fragmentos,
@@ -49,8 +66,27 @@ export default function CifradoIngresoCampo({
 }: CifradoIngresoCampoProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const largoAnterior = useRef(0);
+  const indiceMarca = useRef(0);
   const revision = useMemo(() => revisarIngresoAcorde(value), [value]);
   const textoOculto = value.length > 0;
+
+  function irAlRojo() {
+    const marcas = cajaRef.current?.querySelectorAll("[data-marca-roja]");
+
+    if (!marcas || marcas.length === 0) {
+      return;
+    }
+
+    const indice = indiceMarca.current % marcas.length;
+    indiceMarca.current = indice + 1;
+    const marca = marcas[indice];
+
+    if (marca instanceof HTMLElement) {
+      llevarMarcaALaVista(marca, crece, textareaRef.current, innerRef.current);
+    }
+  }
 
   useLayoutEffect(() => {
     if (crece) {
@@ -83,8 +119,32 @@ export default function CifradoIngresoCampo({
     };
   }, [crece, value]);
 
+  useLayoutEffect(() => {
+    const antes = largoAnterior.current;
+    largoAnterior.current = value.length;
+
+    if (Math.abs(value.length - antes) < 40 || !revision.hayRojo) {
+      return;
+    }
+
+    indiceMarca.current = 1;
+    const marca = cajaRef.current?.querySelector("[data-marca-roja]");
+
+    if (marca instanceof HTMLElement) {
+      llevarMarcaALaVista(marca, crece, textareaRef.current, innerRef.current);
+    }
+  }, [crece, revision.hayRojo, value]);
+
+  const textoTransparente = textoOculto
+    ? ({
+        WebkitTextFillColor: "transparent",
+        color: "transparent",
+        backgroundColor: "transparent",
+      } as const)
+    : undefined;
+
   const campo = crece ? (
-    <div className={`relative w-full ${className ?? ""}`}>
+    <div ref={cajaRef} className={`relative w-full ${className ?? ""}`}>
       <div
         aria-hidden
         className={`${CAJA} min-h-[inherit] border-transparent bg-letra-bg text-letra-text`}
@@ -100,11 +160,12 @@ export default function CifradoIngresoCampo({
         className={`${CAJA} absolute inset-0 z-10 resize-none overflow-hidden border-border bg-transparent outline-none placeholder:italic placeholder:text-text-muted caret-[var(--letra-text)] focus:border-accent selection:bg-sky-400/40 selection:text-transparent ${
           textoOculto ? "text-transparent" : "text-letra-text"
         }`}
-        style={textoOculto ? { WebkitTextFillColor: "transparent" } : undefined}
+        style={textoTransparente}
       />
     </div>
   ) : (
     <div
+      ref={cajaRef}
       className={`relative flex min-h-0 w-full flex-col overflow-hidden rounded-estandar ${className ?? ""}`}
     >
       <textarea
@@ -116,7 +177,7 @@ export default function CifradoIngresoCampo({
         className={`${CAJA} relative z-10 min-h-0 w-full flex-1 resize-none overflow-auto border-border bg-transparent outline-none placeholder:italic placeholder:text-text-muted caret-[var(--letra-text)] focus:border-accent selection:bg-sky-400/40 selection:text-transparent ${
           textoOculto ? "text-transparent" : "text-letra-text"
         }`}
-        style={textoOculto ? { WebkitTextFillColor: "transparent" } : undefined}
+        style={textoTransparente}
       />
       <div
         aria-hidden
@@ -135,7 +196,10 @@ export default function CifradoIngresoCampo({
   return (
     <>
       {campo}
-      <CifradoIngresoAvisos revision={revision} />
+      <CifradoIngresoAvisos
+        revision={revision}
+        onVerRojo={revision.hayRojo ? irAlRojo : undefined}
+      />
     </>
   );
 }

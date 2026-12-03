@@ -1,6 +1,8 @@
 "use client";
 
 import AppReadyMarker from "@/components/AppReadyMarker";
+import BotonGrabar, { ParadaGrabacion } from "@/components/grabaciones/BotonGrabar";
+import GrabacionLecturaAviso from "@/components/grabaciones/GrabacionLecturaAviso";
 import LecturaBottomControls from "@/components/home/LecturaBottomControls";
 import ModoLecturaOverlay from "@/components/home/ModoLecturaOverlay";
 import LecturaTonoPanel from "@/components/home/LecturaTonoPanel";
@@ -37,10 +39,13 @@ import {
   getLecturaTopChromeTopCss,
   getSalaMainFooterPaddingCss,
 } from "@/lib/sala-layout";
+import { parseCancioneroUrlId } from "@/lib/cancionero-url";
+import { formatoDuracion } from "@/lib/grabaciones";
 import { triggerHaptic } from "@/lib/haptic";
 import { flushColaLocalToSupabase } from "@/lib/offline/cola-local-sync";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useColaSidePanel } from "@/hooks/useColaSidePanel";
+import { useGrabacionLectura } from "@/hooks/useGrabacionLectura";
 import { useHardwareBack } from "@/hooks/useHardwareBack";
 import { useModoLecturaCocina } from "@/hooks/useModoLecturaCocina";
 import { useSalaLecturaSync } from "@/hooks/useSalaLecturaSync";
@@ -199,6 +204,31 @@ export default function SalaPageShell({
     onSyncStateChange: (state) => broadcastScrollStateRef.current(state),
   });
 
+  const grabacion = useGrabacionLectura({
+    activo: modoLectura,
+    cancionId: parseCancioneroUrlId(cancionActiva?.url_letra ?? null),
+    nombre: cancionActiva?.nombre ?? "",
+    clave: cancionActivaScrollKey,
+  });
+
+  function tocarGrabar() {
+    if (grabacion.tocar() !== "espera") setOverlayAbierto(false);
+  }
+
+  const pieGrabarPanel =
+    !cancionActiva || grabacion.toma ? null : (
+      <BotonGrabar
+        compacto
+        grabando={grabacion.grabando}
+        cargando={grabacion.iniciando}
+        onClick={() => (grabacion.grabando ? grabacion.parar() : tocarGrabar())}
+      />
+    );
+  const pieGrabarMenu =
+    !cancionActiva || grabacion.grabando || grabacion.toma ? null : (
+      <BotonGrabar compacto cargando={grabacion.iniciando} onClick={tocarGrabar} />
+    );
+
   const { broadcastState: broadcastScrollState } = useSalaLecturaSync({
     salaId,
     contentKey: cancionActivaScrollKey,
@@ -273,8 +303,10 @@ export default function SalaPageShell({
       return;
     }
 
+    if (grabacion.alVolver()) return;
+
     salirModoLectura();
-  }, [overlayAbierto, salirModoLectura, tonoPanelAbierto, zoomPanelAbierto]);
+  }, [grabacion.alVolver, overlayAbierto, salirModoLectura, tonoPanelAbierto, zoomPanelAbierto]);
 
   useHardwareBack(modoLectura, handleModoLecturaBack);
 
@@ -697,6 +729,7 @@ export default function SalaPageShell({
               onAfinadorLectura={
                 modoLectura ? () => setAfinadorOpen(true) : undefined
               }
+              pieLectura={modoLectura ? pieGrabarPanel : null}
               onExpand={
                 !modoLectura && cancionActiva && !disconnected
                   ? handleExpand
@@ -861,6 +894,7 @@ export default function SalaPageShell({
             onTemaLecturaChange={
               cancionActivaDelCancionero ? cambiarTemaLectura : undefined
             }
+            pie={pieGrabarMenu}
           />
 
           <LecturaZoomPanel
@@ -908,6 +942,28 @@ export default function SalaPageShell({
                 ? "calc(96px + env(safe-area-inset-bottom, 0px))"
                 : undefined
             }
+            superior={
+              grabacion.grabando ? (
+                <ParadaGrabacion
+                  tiempo={formatoDuracion(grabacion.transcurrido)}
+                  onParar={grabacion.parar}
+                />
+              ) : null
+            }
+          />
+
+          <GrabacionLecturaAviso
+            tomarNombre={Boolean(grabacion.toma)}
+            nombre={grabacion.nombreGrabacion}
+            duracionMs={grabacion.toma?.duracionMs ?? 0}
+            guardando={grabacion.guardando}
+            error={grabacion.error}
+            pedirCuenta={grabacion.pedirCuenta}
+            nextPath={`/salas/${salaId}`}
+            onNombre={grabacion.setNombre}
+            onGuardar={() => void grabacion.guardar()}
+            onCancelar={grabacion.cancelar}
+            onCerrarAviso={grabacion.cerrarAviso}
           />
         </>
       ) : null}

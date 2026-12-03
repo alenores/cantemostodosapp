@@ -1,6 +1,8 @@
 "use client";
 
 import AppReadyMarker from "@/components/AppReadyMarker";
+import BotonGrabar, { ParadaGrabacion } from "@/components/grabaciones/BotonGrabar";
+import GrabacionLecturaAviso from "@/components/grabaciones/GrabacionLecturaAviso";
 import LecturaBottomControls from "@/components/home/LecturaBottomControls";
 import ModoLecturaOverlay from "@/components/home/ModoLecturaOverlay";
 import LecturaTonoPanel from "@/components/home/LecturaTonoPanel";
@@ -15,6 +17,7 @@ import AfinadorLayer from "@/components/ui/AfinadorLayer";
 import VideoFlotante from "@/components/video/VideoFlotante";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useCancionYoutube } from "@/hooks/useCancionYoutube";
+import { useGrabacionLectura } from "@/hooks/useGrabacionLectura";
 import { useColaIndividual } from "@/hooks/useColaIndividual";
 import { useVideoLectura } from "@/hooks/useVideoLectura";
 import { parseCancioneroUrlId } from "@/lib/cancionero-url";
@@ -30,6 +33,7 @@ import {
   getLecturaTopChromeTopCss,
   getSalaMainFooterPaddingCss,
 } from "@/lib/sala-layout";
+import { formatoDuracion } from "@/lib/grabaciones";
 import { SlidersHorizontal, X } from "lucide-react";
 import {
   IndividualFilaSkeleton,
@@ -88,6 +92,30 @@ export default function HomePageShell() {
   const cancionActivaScrollKey = cola.cancionActiva
     ? `${cola.cancionActiva.nombre}::${cola.cancionActiva.url_letra}`
     : null;
+  const grabacion = useGrabacionLectura({
+    activo: modoLectura,
+    cancionId: cancionActivaCancioneroId,
+    nombre: cola.cancionActiva?.nombre ?? "",
+    clave: cancionActivaScrollKey,
+  });
+
+  function tocarGrabar() {
+    if (grabacion.tocar() !== "espera") setOverlayAbierto(false);
+  }
+
+  const pieGrabarPanel =
+    !cola.cancionActiva || grabacion.toma ? null : (
+      <BotonGrabar
+        compacto
+        grabando={grabacion.grabando}
+        cargando={grabacion.iniciando}
+        onClick={() => (grabacion.grabando ? grabacion.parar() : tocarGrabar())}
+      />
+    );
+  const pieGrabarMenu =
+    !cola.cancionActiva || grabacion.grabando || grabacion.toma ? null : (
+      <BotonGrabar compacto cargando={grabacion.iniciando} onClick={tocarGrabar} />
+    );
 
   const {
     overlayAbierto,
@@ -189,8 +217,10 @@ export default function HomePageShell() {
       return;
     }
 
+    if (grabacion.alVolver()) return;
+
     salirModoLectura();
-  }, [overlayAbierto, salirModoLectura, tonoPanelAbierto, video, zoomPanelAbierto]);
+  }, [grabacion.alVolver, overlayAbierto, salirModoLectura, tonoPanelAbierto, video, zoomPanelAbierto]);
 
   useHardwareBack(modoLectura, handleModoLecturaBack);
 
@@ -336,6 +366,7 @@ export default function HomePageShell() {
                   : undefined
               }
               videoLecturaAbierto={video.abierto}
+              pieLectura={modoLectura ? pieGrabarPanel : null}
               mostrarChipLectura={false}
               barraExterna={lecturaPantallaCompleta}
               onExpand={
@@ -497,6 +528,7 @@ export default function HomePageShell() {
             onTemaLecturaChange={
               cancionActivaDelCancionero ? cambiarTemaLectura : undefined
             }
+            pie={pieGrabarMenu}
           />
 
           <LecturaZoomPanel
@@ -544,6 +576,28 @@ export default function HomePageShell() {
                 ? "calc(96px + env(safe-area-inset-bottom, 0px))"
                 : undefined
             }
+            superior={
+              grabacion.grabando ? (
+                <ParadaGrabacion
+                  tiempo={formatoDuracion(grabacion.transcurrido)}
+                  onParar={grabacion.parar}
+                />
+              ) : null
+            }
+          />
+
+          <GrabacionLecturaAviso
+            tomarNombre={Boolean(grabacion.toma)}
+            nombre={grabacion.nombreGrabacion}
+            duracionMs={grabacion.toma?.duracionMs ?? 0}
+            guardando={grabacion.guardando}
+            error={grabacion.error}
+            pedirCuenta={grabacion.pedirCuenta}
+            nextPath="/individual"
+            onNombre={grabacion.setNombre}
+            onGuardar={() => void grabacion.guardar()}
+            onCancelar={grabacion.cancelar}
+            onCerrarAviso={grabacion.cerrarAviso}
           />
         </>
       ) : null}

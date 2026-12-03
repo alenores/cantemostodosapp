@@ -1,7 +1,7 @@
 "use client";
 
 import AvisoCuentaGrabar from "@/components/grabaciones/AvisoCuentaGrabar";
-import BotonGrabar from "@/components/grabaciones/BotonGrabar";
+import BotonGrabar, { ParadaGrabacion } from "@/components/grabaciones/BotonGrabar";
 import ConfirmarGrabacion from "@/components/grabaciones/ConfirmarGrabacion";
 import BotonAvisarCancion from "@/components/cancionero/BotonAvisarCancion";
 import CancioneroLecturaListaPanel from "@/components/cancionero/CancioneroLecturaListaPanel";
@@ -35,7 +35,7 @@ import {
 } from "@/lib/sala-layout";
 import type { CancionCancionero, CancionCifradoDetalle } from "@/types";
 import { getActiveUserId } from "@/lib/auth/offline-user";
-import { nombreInicialGrabacion } from "@/lib/grabaciones";
+import { formatoDuracion, nombreInicialGrabacion } from "@/lib/grabaciones";
 import { triggerHaptic } from "@/lib/haptic";
 import { createClient } from "@/lib/supabase/client";
 import { FileText, SlidersHorizontal, X } from "lucide-react";
@@ -590,21 +590,15 @@ export default function CancioneroModoLectura({
         onAutoScrollAccelerate={autoScroll.accelerate}
         onAutoScrollDecelerate={autoScroll.decelerate}
         showDesktopZoom={false}
+        superior={
+          grabador.grabando ? (
+            <ParadaGrabacion
+              tiempo={formatoDuracion(grabador.transcurrido)}
+              onParar={grabador.parar}
+            />
+          ) : null
+        }
       />
-
-      {grabador.grabando && !isDesktop ? (
-        <div
-          className="pointer-events-none fixed z-[60] flex justify-end"
-          style={{
-            right: lecturaFixedRightCss,
-            bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)",
-          }}
-        >
-          <div className="pointer-events-auto">
-            <BotonGrabar compacto grabando onClick={grabador.parar} />
-          </div>
-        </div>
-      ) : null}
 
       {grabador.error && !grabador.toma ? (
         <p

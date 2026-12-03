@@ -26,6 +26,13 @@ type UseLetraAutoScrollOptions = {
   contentKey?: string | number | null;
   /** Iframe embebido (Cifra Club): auto-scroll visual vía marginTop. */
   embedIframeRef?: RefObject<HTMLIFrameElement | null>;
+  /**
+   * Al tocar la letra (o la rueda), el avance se apaga y no retoma.
+   * En salas queda apagado: el scroll es de todos.
+   */
+  detenerAlInteractuar?: boolean;
+  /** Avisa para frenar el play del compás en el mismo gesto. */
+  onInteraccionUsuario?: () => void;
 };
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -104,6 +111,8 @@ export function useLetraAutoScroll(
     onSyncStateChange,
     contentKey = null,
     embedIframeRef,
+    detenerAlInteractuar = false,
+    onInteraccionUsuario,
   }: UseLetraAutoScrollOptions = {},
 ) {
   const controlsActive = controlsEnabled ?? enabled;
@@ -116,9 +125,15 @@ export function useLetraAutoScroll(
   const syncAnchorMsRef = useRef(Date.now());
   const skipNextLevelEmitRef = useRef(false);
   const onSyncStateChangeRef = useRef(onSyncStateChange);
+  const detenerAlInteractuarRef = useRef(detenerAlInteractuar);
+  const onInteraccionUsuarioRef = useRef(onInteraccionUsuario);
+  const detenerRef = useRef<() => void>(() => {});
   const scrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [autoScrollLevel, setAutoScrollLevel] = useState(0);
+
+  detenerAlInteractuarRef.current = detenerAlInteractuar;
+  onInteraccionUsuarioRef.current = onInteraccionUsuario;
 
   useEffect(() => {
     onSyncStateChangeRef.current = onSyncStateChange;
@@ -311,6 +326,27 @@ export function useLetraAutoScroll(
     controlsActive,
   ]);
 
+  const detener = useCallback(() => {
+    const level = autoScrollLevelRef.current;
+
+    if (level <= 0) {
+      return;
+    }
+
+    const offsetPx = computeOffsetPxFromAnchor(
+      level,
+      syncAnchorRatioRef.current,
+      syncAnchorMsRef.current,
+    );
+    autoScrollOffsetRef.current = offsetPx;
+    applyOffsetPx(offsetPx);
+    captureAnchorFromCurrentOffset();
+    autoScrollLevelRef.current = 0;
+    setAutoScrollLevel(0);
+  }, [applyOffsetPx, captureAnchorFromCurrentOffset, computeOffsetPxFromAnchor]);
+
+  detenerRef.current = detener;
+
   const reset = useCallback(() => {
     scrollRef.current?.scrollTo(0, 0);
     autoScrollOffsetRef.current = 0;
@@ -466,8 +502,23 @@ export function useLetraAutoScroll(
       }
     }
 
+    function frenarSiCorresponde() {
+      if (!detenerAlInteractuarRef.current) {
+        return;
+      }
+
+      detenerRef.current();
+      onInteraccionUsuarioRef.current?.();
+    }
+
     function onTouchStart(event: TouchEvent) {
-      if (!isCurrentLetraTarget(event.target) || isInteractiveTarget(event.target)) {
+      if (!isCurrentLetraTarget(event.target)) {
+        return;
+      }
+
+      frenarSiCorresponde();
+
+      if (isInteractiveTarget(event.target)) {
         return;
       }
 
@@ -493,7 +544,13 @@ export function useLetraAutoScroll(
         return;
       }
 
-      if (!isCurrentLetraTarget(event.target) || isInteractiveTarget(event.target)) {
+      if (!isCurrentLetraTarget(event.target)) {
+        return;
+      }
+
+      frenarSiCorresponde();
+
+      if (isInteractiveTarget(event.target)) {
         return;
       }
 
@@ -514,6 +571,11 @@ export function useLetraAutoScroll(
 
     function onWheel(event: WheelEvent) {
       if (!isCurrentLetraTarget(event.target)) {
+        return;
+      }
+
+      if (detenerAlInteractuarRef.current) {
+        frenarSiCorresponde();
         return;
       }
 
@@ -596,6 +658,7 @@ export function useLetraAutoScroll(
     autoScrollLevel,
     accelerate,
     decelerate,
+    detener,
     reset,
     applySyncState,
   };

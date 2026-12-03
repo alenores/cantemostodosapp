@@ -20,6 +20,7 @@ export type LecturaCompasPlaybackState = {
   canPlay: boolean;
   bpm: number;
   toggle: () => void;
+  stop: () => void;
   decreaseBpm: () => void;
   increaseBpm: () => void;
 };
@@ -59,6 +60,7 @@ type LetraCifradoLecturaShellProps = {
     artista?: string | null;
   };
   extraEncabezado?: ReactNode;
+  onArtista?: () => void;
   onCerrar?: () => void;
   zoom?: {
     level: LetraZoomLevel;
@@ -68,6 +70,7 @@ type LetraCifradoLecturaShellProps = {
   onVideo?: () => void;
   videoAbierto?: boolean;
   onAfinador?: () => void;
+  pie?: ReactNode;
 };
 
 export default function LetraCifradoLecturaShell({
@@ -96,11 +99,13 @@ export default function LetraCifradoLecturaShell({
   onTemaLecturaChange,
   encabezado,
   extraEncabezado,
+  onArtista,
   onCerrar,
   zoom,
   onVideo,
   videoAbierto = false,
   onAfinador,
+  pie,
 }: LetraCifradoLecturaShellProps) {
   const compasConfig = detalle.compas_config;
   const hasCompases = Boolean(compasConfig?.barras?.length);
@@ -136,6 +141,7 @@ export default function LetraCifradoLecturaShell({
       canPlay: playback.canPlay,
       bpm: playback.bpm,
       toggle: playback.handleTogglePlayback,
+      stop: playback.stopPlayback,
       decreaseBpm: () =>
         playback.handleBpmChange(Math.max(40, playback.bpm - 1)),
       increaseBpm: () =>
@@ -147,6 +153,7 @@ export default function LetraCifradoLecturaShell({
     playback.bpm,
     playback.canPlay,
     playback.handleTogglePlayback,
+    playback.stopPlayback,
     playback.handleBpmChange,
     playback.playing,
   ]);
@@ -212,11 +219,13 @@ export default function LetraCifradoLecturaShell({
         onTemaLecturaChange={onTemaLecturaChange}
         encabezado={encabezado}
         extraEncabezado={extraEncabezado}
+        onArtista={onArtista}
         onCerrar={onCerrar}
         zoom={zoom}
         onVideo={onVideo}
         videoAbierto={videoAbierto}
         onAfinador={onAfinador}
+        pie={pie}
       />
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:rounded-r-[12px]">

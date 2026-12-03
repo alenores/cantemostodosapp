@@ -99,7 +99,9 @@ function leerOpciones(argv) {
 /** Renglones de la letra que todavía parecen tener acordes adentro (no deberían). */
 function acordesEnLaLetra(letra) {
   const avisos = [];
+  const rotulo = /^(riff|intro|estribillo|coro|verso|puente|final|outro|solo|pre\s*-?\s*coro)\b/i;
   letra.split("\n").forEach((linea, i) => {
+    if (rotulo.test(linea.trim())) return;
     const sinRotulo = linea.replace(/^\s*[\p{L} ]{2,20}:\s*/u, "");
     const tokens = sinRotulo.split(/\s+/).filter((t) => t && !/^\(?x\s*\d+\)?$/i.test(t));
     if (tokens.length === 0) return;

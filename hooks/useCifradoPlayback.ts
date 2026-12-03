@@ -375,6 +375,7 @@ export function useCifradoPlayback({
     handleBpmChange: setBpm,
     handleTapTempo,
     handleTogglePlayback,
+    stopPlayback,
     handleMarkersReady,
     handleLineRef,
   };

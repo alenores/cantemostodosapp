@@ -1,4 +1,4 @@
-import { prepararFotoLiviana } from "@/lib/imagen-liviana";
+import { prepararFotoLiviana, rutaDeFoto } from "@/lib/imagen-liviana";
 import { createClient } from "@/lib/supabase/client";
 
 export function validateSalaAvatarFile(file: File): string | null {
@@ -20,11 +20,11 @@ export async function uploadSalaAvatar(
 
   const liviana = await prepararFotoLiviana(file, "sala");
   const supabase = createClient();
-  const path = `${salaId}/avatar.webp`;
+  const { path, contentType } = rutaDeFoto(liviana, String(salaId));
 
   const { error: uploadError } = await supabase.storage
     .from("sala-avatars")
-    .upload(path, liviana, { upsert: true, contentType: "image/webp" });
+    .upload(path, liviana, { upsert: true, contentType });
 
   if (uploadError) {
     if (uploadError.message.includes("Bucket not found")) {

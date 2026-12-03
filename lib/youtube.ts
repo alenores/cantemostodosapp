@@ -45,8 +45,17 @@ export function youtubeThumbnailUrl(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 }
 
-export function youtubeEmbedUrl(videoId: string): string {
+export function youtubeEmbedUrl(
+  videoId: string,
+  opciones?: { comandos?: boolean },
+): string {
   const params = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0" });
+  if (opciones?.comandos) {
+    params.set("enablejsapi", "1");
+    if (typeof window !== "undefined") {
+      params.set("origin", window.location.origin);
+    }
+  }
   return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
 }
 

@@ -32,6 +32,15 @@ conversación.
   «Opción A) … / Opción B) …» en líneas separadas, en texto plano.
 - Los borradores (PR) no se vigilan: ver `AGENTS.md` (crear el borrador, desuscribirse enseguida, sin
   recordatorios ni tareas diferidas).
+- **Estrofas sin acordes** [✅ decisión de Ale, 2026-12-01]: se trabaja solo con la sección 10, en ese orden.
+  El mensaje lleva solo lo que el paso en curso pide. Está prohibido opinar de la letra o de los acordes.
+  Cada mensaje cierra diciendo qué le toca a Ale: confirmar, corregir, o el paso que sigue. Lo que ya se
+  mostró no se vuelve a explicar. Si Ale dice que se guarde, la respuesta es que quedó guardada, y nada
+  más. Primero la canción completa, tal cual está guardada. Después, en el mismo mensaje, las
+  estrofas separadas y los grupos. Al confirmar el grupo y el ciclo, Ale puede corregir la estrofa guía. Para unir renglones, el agente numera
+  cada renglón y Ale dice qué números van juntos. El salto de línea entre esos grupos es el único. Ale
+  separa un ciclo del siguiente con un salto de línea. No se separan ciclos ni se copian acordes sin las
+  marcas de Ale. No se guarda antes.
 - Un cambio de formato o de procedimiento de carga se anota en este documento antes de cerrar la sesión.
 
 ---
@@ -212,6 +221,8 @@ node scripts/carga-canciones/convertir.mjs cancion.txt
   - `INTRO x2: Bm A` pierde los acordes: usar `INTRO: Bm A`.
   - Un renglón de letra que empieza con «Solo» se toma como rótulo de solo y sus acordes quedan en el renglón de
     arriba (pasó con «Solo veo la cruz…» en «Rezo por vos»): no se toca la letra; se informa.
+  - Un renglón que empieza con `RIFF` o `SOLO` y nombra acordes es el rótulo del autor: queda como texto.
+    No es un error de acordes caídos en la letra.
 - Si alguna vez la herramienta da algo mal: **se arregla la herramienta** (y su prueba), se anota acá, y recién
   después se sigue cargando. Nunca se corrige a mano el resultado de una sola canción.
 
@@ -426,6 +437,24 @@ insert into artistas (nombre, avatar_url) values ('<Nombre>', '<url foto o null>
     `npm ci --ignore-scripts` antes (sección 3.5).
 16. **Rótulos que el convertidor lee mal (2026-11-28):** `[Estribillo]` como acorde, `x2` suelto, `INTRO x2:`
     sin acordes. → Preparar el texto de entrada como indica la sección 3.5.
+17. **Resolver solo una estrofa sin acordes (2026-12-01):** el agente adivinó los ciclos, copió acordes y
+    guardó sin el método. → Sección 10, en ese orden. Sin la letra del grupo y las marcas de Ale, no se
+    separan ciclos ni se copian acordes.
+18. **Comentar lo que se nota (2026-12-01):** en la estrofa 3 de «Tratando de olvidar» el agente escribió
+    «dos vueltas, la segunda no cierra igual». No era un error. Ale tuvo que leer un comentario que nadie
+    le pidió. → Mostrar la estrofa tal cual. Nombrar solo un error, como un acorde caído fuera del renglón
+    de la letra. Si no es un error, no se escribe nada.
+19. **Avisar lo que el agente hizo (2026-12-01):** al armar los ciclos, el agente escribió que había puesto
+    el MI de «Me arruinaste el corazón» copiando «Me robaste el corazón». Nadie se lo pidió. El método ya
+    dice que ese renglón lleva SIm y MI. → El mensaje lleva solo lo que el paso en curso pide. Está
+    prohibido nombrar opiniones, avisos de lo que el agente hizo, o de dónde salió un acorde.
+20. **Repetir lo ya dicho (2026-12-01):** Ale dijo «guardalo» y el agente respondió que quedó guardada y
+    volvió a enumerar las guías, los ciclos y el MI. Eso ya estaba dicho. → No se repite información. Si
+    pide guardar, la respuesta es que quedó guardada, y nada más.
+21. **Callar el trabajo (2026-12-01):** Ale prohibió opinar de la letra, porque el agente no puede adivinar
+    qué corregir. Eso se escribió como «no decir nada». El agente devolvió el material y no dijo qué le
+    tocaba a Ale. → Opinar de la letra sigue prohibido. Cada mensaje cierra diciendo qué le toca a Ale:
+    confirmar, corregir, o el paso que sigue.
 
 ---
 
@@ -506,6 +535,108 @@ persona (`user_id` distinto, `bpm_default` 120, sin `url_letra` ni video): confi
 - Ninguno de los [NO SEGURO] originales: los resolvió Ale el 2026-11-26 (fuentes, «(x2)», video, foto, alias,
   herramienta). Quedan como **no verificadas** (de memoria del agente) las secciones 0, 7 y 8: se confirman con el
   uso.
+
+## 10. Estrofas sin acordes — método fijo
+
+[✅ decisión de Ale, 2026-12-01]
+
+Vale **solo** cuando una canción **ya guardada** tiene alguna estrofa o párrafo sin acordes (un listado,
+un aviso de revisión, o una que Ale pida mirar). No cambia «procesá las solicitudes» de canciones nuevas:
+eso sigue en `docs/agente-solicitudes.md`.
+
+El agente no inventa dónde empieza o termina un ciclo, ni copia acordes «porque parecen repetirse», ni
+guarda antes de que Ale confirme. Sin este método, separar ciclos es adivinar.
+
+El mensaje lleva **solo** lo que el paso en curso pide. Está prohibido opinar de la letra o de los acordes:
+lo que el agente notó, lo que le parece, lo que hizo, o de dónde copió un acorde. Eso no se adivina. Si no
+es un error, no se escribe. Lo que ya se mostró no se vuelve a explicar.
+
+Eso no prohíbe decir el trabajo. Cada mensaje cierra diciendo qué le toca a Ale: confirmar, corregir, o el
+paso que sigue. Si Ale dice que se guarde, la respuesta es que quedó guardada, y nada más.
+
+La estrofa se muestra tal cual viene, con sus acordes. Lo único que se nombra aparte es un error, del
+tipo ya visto: un acorde caído en un renglón sin letra, fuera del renglón de la letra. Si no es un error,
+no se escribe nada.
+
+La estrofa es el bloque. El ciclo es el juego de acordes que se repite adentro. Las estrofas que usan los
+mismos ciclos forman un grupo: A, B o C.
+
+Cada mensaje deja servido lo que Ale tiene que mirar. No se le pide que suba a buscar un mensaje anterior.
+
+Se trabaja en este orden:
+
+1. **Primero, la canción completa, tal cual está guardada, de una sola pieza.** El nombre del acorde va
+   en el renglón de arriba y la letra justo debajo, renglón por renglón. Sin numerar y sin grupos. No
+   alcanza con decir «esta parte tiene acordes y esta no».
+
+   ```
+   LA          FA#m
+   Voy caminando bajo una luna azul
+   SIm
+   Y las estrellas que desacansan
+   ```
+
+2. **En el mismo mensaje, después, las estrofas separadas y numeradas.** A las que ya tienen acordes se
+   les pone la letra de grupo. Las que se parecen, porque usan los mismos ciclos, llevan la misma letra.
+   Ahí se arman los ciclos de cada grupo: qué acordes entran y qué letra cae en cada vuelta.
+
+Debajo va el resumen: número de estrofa y letra de grupo. La primera pregunta es una sola: que Ale
+confirme eso y, en el mismo mensaje, los errores, solo si los hay.
+
+4. **Errores, en ese mismo mensaje, y solo si los hay.** No traban ni reemplazan la confirmación del paso
+   2. El caso es un acorde caído en un renglón sin letra, fuera del renglón de la letra: puede
+   pertenecer al ciclo y subir al renglón de arriba. No es un error todas las veces: se muestra y Ale dice
+   si se corrige. Cualquier otra nota («no cierra», «no se repite igual», «son dos vueltas») no se escribe.
+
+Sin el sí del paso 2, no hay paso 5.
+
+En esa misma confirmación, Ale puede corregir una estrofa guía. La guía es la estrofa que ya tiene
+acordes y de la que después se copian los ciclos. Puede estar mal la letra, el lugar de los acordes, o cómo
+está partida en renglones. Si no la corrige, queda como está. El agente no la reescribe solo. No es el caso
+de siempre.
+
+Para unir renglones, el agente numera cada renglón de la guía. Ale contesta con los números que van en un
+mismo renglón, y un salto de línea entre un renglón nuevo y el siguiente. No reescribe la letra ni los
+acordes. El acorde de cada número queda encima de su frase.
+
+```
+1 Estoy tan lejos
+2 Tratando de olvidar,
+
+3 Tomando vino
+4 Y fumando frente al mar.
+```
+
+Eso es el renglón «1 2», salto, el renglón «3 4»:
+
+```
+REm             LA
+Estoy tan lejos Tratando de olvidar,
+
+REm          SIm
+Tomando vino Y fumando frente al mar.
+```
+
+5. **Cuando Ale ya dijo a qué grupo pertenece cada estrofa sin acordes**, el mensaje siguiente trae otra
+   vez, ahí mismo, cada grupo. La guía se muestra entera, con la corrección que Ale pasó, o tal cual está
+   si no pasó ninguna. Sin cortarla en un solo ciclo y sin ningún comentario al lado. Debajo va la letra de
+   las estrofas sin acordes de ese grupo, lista para copiar y separar. Ale separa un ciclo del siguiente
+   con un salto de línea. Ese salto deja un renglón vacío: lo de arriba es un ciclo, lo de abajo es el
+   siguiente. El agente lo lee ahí. No lo deduce. Con esas marcas, copia los acordes de la guía en cada
+   ciclo, en el mismo orden.
+
+   ```
+   Que nos conocimos en San Telmo, En el viejo Museo Rock;
+   Donde todo se hacia Como por primera vez
+
+   Fue en el baño Donde vos me hiciste arder
+   Desde el tabique Hasta la punta de los pies.
+   ```
+
+No se guarda hasta que Ale diga que sí. Recién ahí se actualiza la canción que ya está (el mismo id), con
+la herramienta de la sección 3.5.
+
+---
 
 **Revisión del 2026-11-26 contra la base:** 507 canciones del agente (ids ≥ 4000, con fuente, a nombre de Ale):
 todas en edición avanzada, sin validar, con artista y compás idéntico; tipos de acorde = los de la app; 476 con

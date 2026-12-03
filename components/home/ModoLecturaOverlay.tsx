@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  LECTURA_FAB_CASCADE_STEP_MS,
   LecturaFabOption,
   type LecturaFabItem,
   type LecturaFabStep,
@@ -22,6 +23,7 @@ import {
   Type,
   Palette,
 } from "lucide-react";
+import type { ReactNode } from "react";
 
 type ResolvedItem = LecturaFabItem & { closeOnClick: boolean };
 
@@ -57,6 +59,8 @@ type ModoLecturaOverlayProps = {
   navItems?: LecturaFabItem[];
   /** Ítems extra al final (p. ej. canto: anotaciones, nota, editar). */
   extraItems?: LecturaFabItem[];
+  /** Debajo de todo, después del video. */
+  pie?: ReactNode;
   hasCompases?: boolean;
   compasesOcultos?: boolean;
   acordesOcultos?: boolean;
@@ -93,6 +97,7 @@ export default function ModoLecturaOverlay({
   menuTopCss,
   navItems = [],
   extraItems = [],
+  pie = null,
   hasCompases = false,
   compasesOcultos = false,
   acordesOcultos = false,
@@ -145,16 +150,6 @@ export default function ModoLecturaOverlay({
     });
   }
 
-  if (showAcordesOption && onToggleAcordesOcultos) {
-    items.push({
-      key: "acordes",
-      icon: acordesOcultos ? Eye : EyeOff,
-      label: acordesOcultos ? "Mostrar acordes" : "Ocultar acordes",
-      onClick: onToggleAcordesOcultos,
-      closeOnClick: true,
-    });
-  }
-
   if (showOcultarElementosOption && onAbrirOcultarElementos) {
     items.push({
       key: "ocultar-elementos",
@@ -196,7 +191,7 @@ export default function ModoLecturaOverlay({
     items.push({
       key: "tono",
       icon: Music,
-      label: "Cambiar de tono",
+      label: "Tono",
       onClick: onAbrirTono,
       className: "lg:hidden",
       closeOnClick: true,
@@ -244,6 +239,16 @@ export default function ModoLecturaOverlay({
     });
   }
 
+  if (showAcordesOption && onToggleAcordesOcultos) {
+    items.push({
+      key: "acordes",
+      icon: acordesOcultos ? Eye : EyeOff,
+      label: acordesOcultos ? "Mostrar acordes" : "Ocultar acordes",
+      onClick: onToggleAcordesOcultos,
+      closeOnClick: true,
+    });
+  }
+
   if (temaLectura && onTemaLecturaChange) {
     const nextThemeMap = {
       dia: "sepia",
@@ -274,6 +279,7 @@ export default function ModoLecturaOverlay({
       <button
         type="button"
         data-no-tap-feedback
+        data-lectura-control=""
         className={`fixed inset-0 z-40 cursor-default border-0 bg-transparent outline-none${
           mobileOnly ? " lg:hidden" : ""
         }`}
@@ -282,6 +288,7 @@ export default function ModoLecturaOverlay({
       />
 
       <div
+        data-lectura-control=""
         className={`pointer-events-none fixed z-40 flex flex-col items-end gap-2${
           mobileOnly ? " lg:hidden" : ""
         }`}
@@ -292,11 +299,24 @@ export default function ModoLecturaOverlay({
         role="menu"
         aria-label="Controles de modo lectura"
       >
-        {items.map(({ key, closeOnClick, onClick, ...rest }, index) => (
+        {items.map(({ key, closeOnClick, onClick, alLado, ...rest }, index) => (
           <LecturaFabOption
             key={key}
             {...rest}
             cascadeIndex={index}
+            alLado={
+              alLado
+                ? {
+                    ...alLado,
+                    onClick: () => {
+                      if (closeOnClick) {
+                        onCerrar();
+                      }
+                      alLado.onClick();
+                    },
+                  }
+                : undefined
+            }
             onClick={() => {
               if (closeOnClick) {
                 onCerrar();
@@ -305,6 +325,16 @@ export default function ModoLecturaOverlay({
             }}
           />
         ))}
+        {pie ? (
+          <div
+            className="sala-lectura-fab-item pointer-events-auto"
+            style={{
+              animationDelay: `${items.length * LECTURA_FAB_CASCADE_STEP_MS}ms`,
+            }}
+          >
+            {pie}
+          </div>
+        ) : null}
       </div>
     </>
   );

@@ -1,8 +1,7 @@
 "use client";
 
 import { TapButton } from "@/components/ui/TapFeedback";
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 export const LECTURA_FAB_CASCADE_STEP_MS = 55;
 
@@ -17,15 +16,27 @@ export type LecturaFabStep = {
   disabled?: boolean;
 };
 
+export type LecturaFabSideButton = {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+};
+
 export type LecturaFabItem = {
   key: string;
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string }>;
+  iconClassName?: string;
   label: string;
   onClick: () => void;
   disabled?: boolean;
   muted?: boolean;
   iconAfter?: boolean;
   className?: string;
+  /** Solo el icono, sin la palabra. */
+  soloIcono?: boolean;
+  /** Otro botón de solo icono, a la derecha, en la misma fila. */
+  alLado?: LecturaFabSideButton;
   /** Atajos al lado del botón. No cierran el menú. */
   steps?: {
     decrease: LecturaFabStep;
@@ -36,6 +47,28 @@ export type LecturaFabItem = {
 type LecturaFabOptionProps = Omit<LecturaFabItem, "key"> & {
   cascadeIndex: number;
 };
+
+function LecturaFabIconButton({
+  icon: Icon,
+  label,
+  onClick,
+  disabled = false,
+}: LecturaFabSideButton) {
+  return (
+    <TapButton
+      type="button"
+      role="menuitem"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={`pointer-events-auto flex size-9 shrink-0 items-center justify-center disabled:opacity-40 ${FLOAT_BTN_SECONDARY} ${
+        disabled ? FLOAT_BTN_DISABLED : ""
+      }`}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden="true" />
+    </TapButton>
+  );
+}
 
 function LecturaFabStepButton({
   step,
@@ -57,6 +90,7 @@ function LecturaFabStepButton({
 
 export function LecturaFabOption({
   icon: Icon,
+  iconClassName,
   label,
   onClick,
   disabled = false,
@@ -64,11 +98,13 @@ export function LecturaFabOption({
   iconAfter = false,
   cascadeIndex,
   className = "",
+  soloIcono = false,
+  alLado,
   steps,
 }: LecturaFabOptionProps) {
   const iconNode = (
     <Icon
-      className={`size-4 shrink-0 ${muted ? "text-text-muted" : ""}`}
+      className={`${iconClassName ?? "size-4"} shrink-0 ${muted ? "text-text-muted" : ""}`}
       aria-hidden="true"
     />
   );
@@ -76,6 +112,23 @@ export function LecturaFabOption({
   const enterStyle = {
     animationDelay: `${cascadeIndex * LECTURA_FAB_CASCADE_STEP_MS}ms`,
   };
+
+  if (soloIcono) {
+    return (
+      <div
+        className={`sala-lectura-fab-item pointer-events-auto flex items-center gap-1.5 ${className}`}
+        style={enterStyle}
+      >
+        <LecturaFabIconButton
+          icon={Icon}
+          label={label}
+          onClick={onClick}
+          disabled={disabled}
+        />
+        {alLado ? <LecturaFabIconButton {...alLado} /> : null}
+      </div>
+    );
+  }
 
   const mainButton = (
     <TapButton

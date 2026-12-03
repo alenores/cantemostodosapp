@@ -195,6 +195,7 @@ export default function SalaPageShell({
     embedIframeRef,
     playbackEnabled: lecturaScrollSyncActive,
     syncEnabled: lecturaScrollSyncActive,
+    detenerAlInteractuar: false,
     onSyncStateChange: (state) => broadcastScrollStateRef.current(state),
   });
 

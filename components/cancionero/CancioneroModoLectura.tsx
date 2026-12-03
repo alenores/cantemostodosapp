@@ -1,5 +1,8 @@
 "use client";
 
+import AvisoCuentaGrabar from "@/components/grabaciones/AvisoCuentaGrabar";
+import BotonGrabar from "@/components/grabaciones/BotonGrabar";
+import ConfirmarGrabacion from "@/components/grabaciones/ConfirmarGrabacion";
 import BotonAvisarCancion from "@/components/cancionero/BotonAvisarCancion";
 import CancioneroLecturaListaPanel from "@/components/cancionero/CancioneroLecturaListaPanel";
 import CifradoLecturaSidePanel from "@/components/cifrado/CifradoLecturaSidePanel";
@@ -17,7 +20,9 @@ import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useCancionYoutube } from "@/hooks/useCancionYoutube";
 import { useVideoLectura } from "@/hooks/useVideoLectura";
+import { useGrabadorLocal } from "@/hooks/useGrabadorLocal";
 import { useHardwareBack } from "@/hooks/useHardwareBack";
+import { useHaySesion } from "@/hooks/useHaySesion";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useModoLecturaCocina } from "@/hooks/useModoLecturaCocina";
 import { DEFAULT_MODO_TONAL } from "@/lib/cifrado-escala";
@@ -29,6 +34,10 @@ import {
   MODO_LECTURA_OVERLAY_Z_CLASS,
 } from "@/lib/sala-layout";
 import type { CancionCancionero, CancionCifradoDetalle } from "@/types";
+import { getActiveUserId } from "@/lib/auth/offline-user";
+import { nombreInicialGrabacion } from "@/lib/grabaciones";
+import { triggerHaptic } from "@/lib/haptic";
+import { createClient } from "@/lib/supabase/client";
 import { FileText, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -45,6 +54,8 @@ type CancioneroModoLecturaProps = {
   tieneAnterior: boolean;
   tieneSiguiente: boolean;
   onContraer: () => void;
+  /** Vuelve al cancionero con el artista de esta canción elegido. */
+  onArtista?: () => void;
 };
 
 export default function CancioneroModoLectura({
@@ -59,6 +70,7 @@ export default function CancioneroModoLectura({
   tieneAnterior,
   tieneSiguiente,
   onContraer,
+  onArtista,
 }: CancioneroModoLecturaProps) {
   const isDesktop = useIsDesktop();
   const letraScrollRef = useRef<HTMLDivElement>(null);
@@ -149,6 +161,77 @@ export default function CancioneroModoLectura({
       }
     : undefined;
   const abrirVideo = video.abierto ? video.cerrar : video.abrir;
+  const haySesion = useHaySesion();
+  const supabase = useMemo(() => createClient(), []);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [cuentaRevisada, setCuentaRevisada] = useState(false);
+  const [pedirCuenta, setPedirCuenta] = useState(false);
+  const nombreCancionRef = useRef(cancion.nombre);
+  nombreCancionRef.current = cancion.nombre;
+  const grabador = useGrabadorLocal({
+    userId,
+    cancionId: cancion.id,
+    nombreSugerido: () => nombreCancionRef.current.trim() || nombreInicialGrabacion(),
+  });
+  const descartarGrabacionRef = useRef(grabador.descartar);
+  descartarGrabacionRef.current = grabador.descartar;
+  const grabadorRef = useRef(grabador);
+  grabadorRef.current = grabador;
+
+  useEffect(() => {
+    if (haySesion !== true) {
+      setUserId(null);
+      setCuentaRevisada(haySesion === false);
+      return;
+    }
+    let activo = true;
+    setCuentaRevisada(false);
+    void getActiveUserId(supabase).then((id) => {
+      if (!activo) return;
+      setUserId(id);
+      setCuentaRevisada(true);
+    });
+    return () => {
+      activo = false;
+    };
+  }, [haySesion, supabase]);
+
+  useEffect(() => {
+    descartarGrabacionRef.current();
+    setPedirCuenta(false);
+  }, [cancion.id]);
+
+  useEffect(() => {
+    if (!open) descartarGrabacionRef.current();
+  }, [open]);
+
+  function tocarGrabar() {
+    if (!cuentaRevisada) return;
+    if (haySesion !== true || !userId) {
+      setPedirCuenta(true);
+      setOverlayAbierto(false);
+      return;
+    }
+    setOverlayAbierto(false);
+    void grabador.empezar();
+  }
+
+  const botonGrabarCancion = (
+    <BotonGrabar
+      compacto
+      grabando={grabador.grabando}
+      cargando={grabador.iniciando}
+      onClick={() => (grabador.grabando ? grabador.parar() : tocarGrabar())}
+    />
+  );
+  const pieGrabar = grabador.toma ? null : botonGrabarCancion;
+  const elegirArtista = onArtista
+    ? () => {
+        triggerHaptic();
+        setOverlayAbierto(false);
+        onArtista();
+      }
+    : undefined;
 
   useEffect(() => {
     setPortalMounted(true);
@@ -209,8 +292,24 @@ export default function CancioneroModoLectura({
       return;
     }
 
+    if (pedirCuenta) {
+      setPedirCuenta(false);
+      return;
+    }
+
+    const actual = grabadorRef.current;
+    if (actual.toma) {
+      actual.cancelar();
+      return;
+    }
+
+    if (actual.grabando) {
+      actual.parar();
+      return;
+    }
+
     onContraer();
-  }, [onContraer, overlayAbierto, tonoPanelAbierto, video, zoomPanelAbierto]);
+  }, [onContraer, overlayAbierto, pedirCuenta, tonoPanelAbierto, video, zoomPanelAbierto]);
 
   const lecturaNavItems = useMemo(() => {
     if (menuCompacto) {
@@ -253,9 +352,20 @@ export default function CancioneroModoLectura({
                 <span className="truncate">{cancion.nombre}</span>
               </h2>
               {cancion.artista ? (
-                <p className="mt-0.5 truncate text-sm text-text-muted">
-                  {cancion.artista}
-                </p>
+                elegirArtista ? (
+                  <TapButton
+                    type="button"
+                    onClick={elegirArtista}
+                    aria-label={`Ver canciones de ${cancion.artista}`}
+                    className="mt-0.5 block w-full truncate text-left text-sm text-text-muted"
+                  >
+                    {cancion.artista}
+                  </TapButton>
+                ) : (
+                  <p className="mt-0.5 truncate text-sm text-text-muted">
+                    {cancion.artista}
+                  </p>
+                )
               ) : null}
               {avisoCancion()}
             </div>
@@ -290,11 +400,13 @@ export default function CancioneroModoLectura({
               onTemaLecturaChange={cambiarTemaLectura}
               encabezado={lecturaEncabezado}
               extraEncabezado={avisoCancion()}
+              onArtista={elegirArtista}
               onCerrar={onContraer}
               zoom={lecturaZoomPanel}
               onVideo={abrirVideo}
               videoAbierto={video.abierto}
               onAfinador={() => setAfinadorOpen(true)}
+              pie={pieGrabar}
             />
           ) : (
             <div className="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col lg:flex-row">
@@ -315,6 +427,7 @@ export default function CancioneroModoLectura({
                 onTapTempo={() => {}}
                 encabezado={lecturaEncabezado}
                 extraEncabezado={avisoCancion()}
+                onArtista={elegirArtista}
                 onCerrar={onContraer}
                 zoom={lecturaZoomPanel}
                 onVideo={abrirVideo}
@@ -322,6 +435,7 @@ export default function CancioneroModoLectura({
                 onAfinador={() => setAfinadorOpen(true)}
                 temaLectura={temaLectura}
                 onTemaLecturaChange={cambiarTemaLectura}
+                pie={pieGrabar}
               />
             <div className="relative h-full min-h-0 min-w-0 w-full flex-1 overflow-hidden">
               <div
@@ -367,6 +481,7 @@ export default function CancioneroModoLectura({
 
       <TapButton
         type="button"
+        data-lectura-control=""
         aria-label={
           overlayAbierto
             ? "Cerrar controles"
@@ -424,6 +539,15 @@ export default function CancioneroModoLectura({
         onZoomIncrease={zoom.increase}
         temaLectura={temaLectura}
         onTemaLecturaChange={cambiarTemaLectura}
+        pie={
+          grabador.grabando || grabador.toma ? null : (
+            <BotonGrabar
+              compacto
+              cargando={grabador.iniciando}
+              onClick={tocarGrabar}
+            />
+          )
+        }
       />
 
       <LecturaZoomPanel
@@ -467,6 +591,65 @@ export default function CancioneroModoLectura({
         onAutoScrollDecelerate={autoScroll.decelerate}
         showDesktopZoom={false}
       />
+
+      {grabador.grabando && !isDesktop ? (
+        <div
+          className="pointer-events-none fixed z-[60] flex justify-end"
+          style={{
+            right: lecturaFixedRightCss,
+            bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)",
+          }}
+        >
+          <div className="pointer-events-auto">
+            <BotonGrabar compacto grabando onClick={grabador.parar} />
+          </div>
+        </div>
+      ) : null}
+
+      {grabador.error && !grabador.toma ? (
+        <p
+          role="alert"
+          className="fixed z-[60] mx-4 rounded-xl bg-bg-card px-4 py-3 text-center text-sm font-semibold text-accent shadow-lg"
+          style={{
+            left: 16,
+            right: 16,
+            bottom: "calc(env(safe-area-inset-bottom, 0px) + 96px)",
+          }}
+        >
+          {grabador.error}
+        </p>
+      ) : null}
+
+      {grabador.toma ? (
+        <div
+          className="absolute inset-x-0 bottom-0 z-[70] border-t border-border bg-bg-card px-4 pt-4"
+          style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 16px)" }}
+        >
+          <ConfirmarGrabacion
+            nombre={grabador.nombre}
+            duracionMs={grabador.toma.duracionMs}
+            guardando={grabador.guardando}
+            error={grabador.error}
+            onNombre={grabador.setNombre}
+            onGuardar={() => void grabador.guardar()}
+            onCancelar={grabador.cancelar}
+          />
+        </div>
+      ) : null}
+
+      {pedirCuenta ? (
+        <div className="absolute inset-0 z-[70] flex items-end bg-black/50 px-4 pb-6">
+          <button
+            type="button"
+            aria-label="Cerrar"
+            className="absolute inset-0"
+            onClick={() => setPedirCuenta(false)}
+          />
+          <div className="relative w-full">
+            <AvisoCuentaGrabar nextPath={`/canciones/cancionero?ver=${cancion.id}`} />
+          </div>
+        </div>
+      ) : null}
 
       <AfinadorLayer open={afinadorOpen} onOpenChange={setAfinadorOpen} />
 

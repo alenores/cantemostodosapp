@@ -470,6 +470,7 @@ export default function EntrenadorCancionesVerPageClient() {
 
       <TapButton
         type="button"
+        data-lectura-control=""
         aria-label={
           overlayAbierto ? "Cerrar controles" : "Abrir controles de modo lectura"
         }

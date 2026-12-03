@@ -442,6 +442,7 @@ export default function HomePageShell() {
 
           <TapButton
             type="button"
+            data-lectura-control=""
             aria-label={
               overlayAbierto
                 ? "Cerrar controles"

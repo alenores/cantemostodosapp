@@ -39,6 +39,8 @@ export const HUB_DESTINATION_CANCIONERO_DESCRIPTION =
   "Cancionero, favoritas y editor";
 export const HUB_DESTINATION_CANCIONERO_HELP =
   "Todas tus canciones guardadas, ordenadas y listas para usar";
+export const HUB_DESTINATION_GRABACIONES_LABEL = "Grabaciones";
+export const HUB_DESTINATION_GRABACIONES_DESCRIPTION = "Grabarte y volver a escuchar";
 export const HUB_DESTINATION_AFINADOR_LABEL = "Afinador";
 export const HUB_DESTINATION_AFINADOR_DESCRIPTION = "Afinador y utilidades";
 /** Una sola frase por tarjeta en el inicio del celular (tablero con ilustraciones, 2026-10-04). */

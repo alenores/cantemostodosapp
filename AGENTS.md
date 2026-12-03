@@ -282,7 +282,13 @@ nombre y la foto de quien la cargó, y actualizarlos les cambiaba la fecha.
 - **Revisiones:** desde la canción, **Solicitar revisión** (en celeste; no aparece si ya tiene el sello). La pantallita se llama **Solicitar Revisión** y el botón **Avisar**. Tabla `solicitudes_revisiones` y funciones en
   `supabase/solicitudes-revisiones.sql`. La pantalla se llama **Solicitudes/revisiones**: pestañas Pedidos, Revisiones
   y Procesadas; el dueño además ve **Para mí** y desde ahí las cierra. Un agente no las procesa salvo que
-  Ale lo pida con una regla escrita.
+  Ale lo pida con una regla escrita. Si el tema es una estrofa sin acordes, la regla escrita es la sección 10
+  de `docs/agente-carga-canciones.md`, en ese orden. Primero la canción completa, tal cual está guardada.
+  Después, en el mismo mensaje, las estrofas separadas y los grupos. Opinar de la letra está prohibido.
+  Cada mensaje cierra diciendo qué le toca a Ale: confirmar, corregir, o el paso que sigue. Lo que ya se
+  mostró no se repite. Si Ale dice que se guarde, la respuesta es que quedó guardada, y nada más. Al
+  confirmar, Ale puede corregir la estrofa guía diciendo qué renglones numerados se unen. Recién se copian
+  acordes cuando Ale confirmó el grupo y marcó cada ciclo. No se guarda solo.
 - **Foto obligatoria:** `FotoObligatoriaGate` (en el layout) tapa la app a toda cuenta sin foto
   hasta que la sube. No agregar en ningún lado la opción de quitar la foto.
 

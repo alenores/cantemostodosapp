@@ -74,6 +74,7 @@ import {
   leerCancionesRecientes,
   recordarCancionReciente,
 } from "@/lib/cancionero-recientes";
+import { recordarArtistaReciente } from "@/lib/artistas-recientes";
 import { listCancionesPractica, type CancionPracticaListItem } from "@/lib/canciones-practica";
 import { CANCIONES_PRACTICA_LOCAL_EVENT } from "@/lib/offline/canciones-practica-events";
 import type { CancionCancionero, CancionCifradoDetalle, Artista } from "@/types";
@@ -726,6 +727,30 @@ export default function CancioneroPageClient({
     setCifradoDetalle(null);
   }
 
+  function verCancionesDelArtista(cancion: CancionCancionero) {
+    const nombre = cancion.artista?.trim() ?? "";
+    const porNombre = nombre
+      ? artistasPorNombre.get(nombre.toLocaleLowerCase("es"))
+      : undefined;
+    const porId = cancion.artista_id
+      ? artistasPorId.get(cancion.artista_id)
+      : undefined;
+    const artista = porNombre ?? porId ?? null;
+
+    setVistaLista(null);
+    setActiveCardId(null);
+    if (artista) {
+      setQuery("");
+      setSelectedArtistaIds(new Set([artista.id]));
+      recordarArtistaReciente(usuarioId, artista.id);
+    } else if (nombre) {
+      setSelectedArtistaIds(new Set());
+      setQuery(nombre);
+    }
+    cerrarCancion();
+    window.scrollTo(0, 0);
+  }
+
   useEffect(() => {
     let cancelled = false;
 
@@ -1336,6 +1361,7 @@ export default function CancioneroPageClient({
             cancionViendoIndex < cancionesFiltradas.length - 1
           }
           onContraer={cerrarCancion}
+          onArtista={() => verCancionesDelArtista(cancionViendo)}
         />
       ) : null}
 

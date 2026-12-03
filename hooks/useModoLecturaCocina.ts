@@ -10,6 +10,7 @@ import type { LecturaScrollSyncState } from "@/lib/lectura-scroll-sync";
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type RefObject,
 } from "react";
@@ -25,6 +26,11 @@ type UseModoLecturaCocinaOptions = {
   /** Mantiene animación/listeners aunque no haya modo lectura (salas). */
   playbackEnabled?: boolean;
   syncEnabled?: boolean;
+  /**
+   * Al tocar la letra o un control (tamaño, tono, ocultar acordes…),
+   * frena el scroll automático y el play. En salas no: el avance es compartido.
+   */
+  detenerAlInteractuar?: boolean;
   onSyncStateChange?: (state: LecturaScrollSyncState) => void;
 };
 
@@ -41,6 +47,7 @@ export function useModoLecturaCocina({
   playbackEnabled = false,
   syncEnabled = false,
   onSyncStateChange,
+  detenerAlInteractuar = true,
 }: UseModoLecturaCocinaOptions) {
   const [overlayAbierto, setOverlayAbierto] = useState(false);
   const [afinadorOpen, setAfinadorOpen] = useState(false);
@@ -52,6 +59,8 @@ export function useModoLecturaCocina({
     useState<LecturaCompasPlaybackState | null>(null);
   const [lecturaTonalidad, setLecturaTonalidad] =
     useState<LecturaTonalidadState | null>(null);
+  const lecturaStopRef = useRef<(() => void) | null>(null);
+  lecturaStopRef.current = lecturaCompasPlayback?.stop ?? null;
 
   const [temaLectura, setTemaLectura] = useState<"dia" | "sepia" | "escenario">("dia");
 
@@ -82,6 +91,10 @@ export function useModoLecturaCocina({
     };
   }, [active, temaLectura]);
 
+  const frenarPlay = useCallback(() => {
+    lecturaStopRef.current?.();
+  }, []);
+
   const autoScroll = useLetraAutoScroll(scrollRef, {
     enabled: active || playbackEnabled,
     controlsEnabled: active,
@@ -89,11 +102,47 @@ export function useModoLecturaCocina({
     onSyncStateChange,
     contentKey,
     embedIframeRef,
+    detenerAlInteractuar: detenerAlInteractuar && active,
+    onInteraccionUsuario: frenarPlay,
   });
 
   const zoom = useLetraZoom(
     contentKey == null ? null : String(contentKey),
   );
+
+  useEffect(() => {
+    if (!detenerAlInteractuar || !active) {
+      return;
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target;
+
+      if (!(target instanceof Element)) {
+        return;
+      }
+
+      if (target.closest("[data-lectura-transporte]")) {
+        if (!target.closest("[data-lectura-scroll]")) {
+          autoScroll.detener();
+        }
+        return;
+      }
+
+      if (!target.closest("[data-lectura-control]")) {
+        return;
+      }
+
+      autoScroll.detener();
+      lecturaStopRef.current?.();
+    }
+
+    document.addEventListener("pointerdown", onPointerDown, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
+  }, [active, autoScroll.detener, detenerAlInteractuar]);
 
   useEffect(() => {
     setCompasesOcultos(false);

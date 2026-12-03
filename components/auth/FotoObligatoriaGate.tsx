@@ -4,7 +4,7 @@ import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { hayConexion } from "@/lib/conexion";
-import { prepararFotoLiviana } from "@/lib/imagen-liviana";
+import { prepararFotoLiviana, rutaDeFoto } from "@/lib/imagen-liviana";
 import { createClient } from "@/lib/supabase/client";
 import { Camera, Loader2, UserRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -91,10 +91,10 @@ export default function FotoObligatoriaGate() {
     if (!archivo || !userId) return;
     setTrabajando(true);
     setError(null);
-    const path = `${userId}/avatar.webp`;
+    const { path, contentType } = rutaDeFoto(archivo, userId);
     const { error: subida } = await supabase.storage
       .from("avatars")
-      .upload(path, archivo, { upsert: true, contentType: "image/webp" });
+      .upload(path, archivo, { upsert: true, contentType });
     if (subida) {
       setTrabajando(false);
       setError("No se pudo guardar la foto. Probá de nuevo.");

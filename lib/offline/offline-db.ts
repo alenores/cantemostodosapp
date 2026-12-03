@@ -5,7 +5,7 @@ import type { ModoTonal } from "@/lib/cifrado-escala";
 import type { Anotacion } from "@/lib/anotaciones-practica";
 
 export const OFFLINE_DB_NAME = "cantemostodos-offline";
-export const OFFLINE_DB_VERSION = 9;
+export const OFFLINE_DB_VERSION = 10;
 
 export type CancioneroLocalRecord = {
   id: number;
@@ -120,6 +120,18 @@ export type AutorLocalRecord = {
   updated_at: string;
 };
 
+/** Grabación de micrófono. Vive en el teléfono, no en la base. */
+export type GrabacionLocalRecord = {
+  id: string;
+  owner_user_id: string;
+  nombre: string;
+  cancion_id: number | null;
+  created_at: string;
+  duracion_ms: number;
+  mime: string;
+  blob: Blob;
+};
+
 export interface OfflineDB extends DBSchema {
   cola_individual_snapshot: {
     key: string;
@@ -168,6 +180,11 @@ export interface OfflineDB extends DBSchema {
   autores: {
     key: string;
     value: AutorLocalRecord;
+  };
+  grabaciones: {
+    key: string;
+    value: GrabacionLocalRecord;
+    indexes: { "by-user": string };
   };
 }
 
@@ -226,6 +243,10 @@ export function getOfflineDb(): Promise<IDBPDatabase<OfflineDB>> {
         }
         if (oldVersion < 9 && !db.objectStoreNames.contains("canciones_indice")) {
           db.createObjectStore("canciones_indice", { keyPath: "id" });
+        }
+        if (oldVersion < 10 && !db.objectStoreNames.contains("grabaciones")) {
+          const grabaciones = db.createObjectStore("grabaciones", { keyPath: "id" });
+          grabaciones.createIndex("by-user", "owner_user_id");
         }
       },
     });

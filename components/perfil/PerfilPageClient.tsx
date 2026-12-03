@@ -4,7 +4,7 @@ import AppReadyMarker from "@/components/AppReadyMarker";
 import UserAvatar from "@/components/perfil/UserAvatar";
 import { useStartNavigation } from "@/components/ui/NavigationProgress";
 import { TapButton, TapLink } from "@/components/ui/TapFeedback";
-import { prepararFotoLiviana } from "@/lib/imagen-liviana";
+import { prepararFotoLiviana, rutaDeFoto } from "@/lib/imagen-liviana";
 import { refrescarAutor } from "@/lib/offline/autores";
 import { olvidarPantallasGuardadas, warmOfflineCache } from "@/lib/offline/warm-offline-cache";
 import { createClient } from "@/lib/supabase/client";
@@ -123,11 +123,11 @@ export default function PerfilPageClient({
     let nextAvatarUrl = avatarUrl;
 
     if (avatarFile) {
-      const path = `${usuarioInicial.id}/avatar.webp`;
+      const { path, contentType } = rutaDeFoto(avatarFile, usuarioInicial.id);
 
       const { error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(path, avatarFile, { upsert: true, contentType: "image/webp" });
+        .upload(path, avatarFile, { upsert: true, contentType });
 
       if (uploadError) {
         setLoading(false);

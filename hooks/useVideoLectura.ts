@@ -1,7 +1,7 @@
 "use client";
 
 import type { LecturaFabItem } from "@/components/home/LecturaFabOption";
-import { SquarePlay } from "lucide-react";
+import { IconoYoutube } from "@/components/video/IconoYoutube";
 import { useCallback, useMemo, useState } from "react";
 
 /**
@@ -22,7 +22,8 @@ export function useVideoLectura(videoId: string | null, cancionKey: string | num
       clave
         ? {
             key: "video",
-            icon: SquarePlay,
+            icon: IconoYoutube,
+            iconClassName: "h-4 w-[1.45rem]",
             label: abierto ? "Cerrar video" : "Video",
             onClick: abierto ? cerrar : abrir,
           }

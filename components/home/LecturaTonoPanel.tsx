@@ -60,7 +60,10 @@ export default function LecturaTonoPanel({
         role="dialog"
         aria-label="Cambiar de tono"
       >
-        <div className="pointer-events-auto flex w-full max-w-[15rem] flex-col items-stretch gap-3 rounded-2xl border border-border/50 bg-bg-dark/95 p-4 shadow-[0_4px_24px_rgba(0,0,0,0.55)] backdrop-blur-md">
+        <div
+          data-lectura-control=""
+          className="pointer-events-auto flex w-full max-w-[15rem] flex-col items-stretch gap-3 rounded-2xl border border-border/50 bg-bg-dark/95 p-4 shadow-[0_4px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+        >
           <div className="relative flex items-center justify-center">
             <p className="text-center text-[10px] font-bold uppercase tracking-wide text-text-muted">
               Cambiar de tono

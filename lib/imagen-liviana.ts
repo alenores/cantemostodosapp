@@ -1,6 +1,8 @@
 const PERFIL = { maxLado: 384, pesoMax: 48 * 1024 };
 const SALA = { maxLado: 960, pesoMax: 110 * 1024 };
 
+type FormatoFoto = "image/webp" | "image/jpeg";
+
 type ImagenLista = {
   width: number;
   height: number;
@@ -47,16 +49,98 @@ async function abrirImagen(file: File): Promise<ImagenLista> {
   }
 }
 
-function aWebp(canvas: HTMLCanvasElement, calidad: number): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), "image/webp", calidad);
-  });
+function pareceWebp(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  );
 }
 
-export async function prepararFotoLiviana(
-  file: File,
-  uso: "perfil" | "sala",
-): Promise<File> {
+function pareceJpeg(bytes: Uint8Array): boolean {
+  return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
+async function formatoReal(blob: Blob): Promise<FormatoFoto | null> {
+  const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  if (pareceWebp(bytes)) return "image/webp";
+  if (pareceJpeg(bytes)) return "image/jpeg";
+  if (blob.type === "image/webp" || blob.type === "image/jpeg") return blob.type;
+  return null;
+}
+
+function blobDesdeDataUrl(dataUrl: string): Blob | null {
+  const coma = dataUrl.indexOf(",");
+  if (coma < 0) return null;
+  let binario: string;
+  try {
+    binario = atob(dataUrl.slice(coma + 1));
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i += 1) bytes[i] = binario.charCodeAt(i);
+  if (bytes.length < 1) return null;
+  const tipo = /data:([^;,]+)/.exec(dataUrl.slice(0, coma))?.[1] ?? "";
+  return new Blob([bytes], { type: tipo });
+}
+
+function elNavegadorArmaWebp(): boolean {
+  try {
+    const lienzo = document.createElement("canvas");
+    lienzo.width = 1;
+    lienzo.height = 1;
+    return lienzo.toDataURL("image/webp").startsWith("data:image/webp");
+  } catch {
+    return false;
+  }
+}
+
+function dataUrlDelLienzo(canvas: HTMLCanvasElement, formato: FormatoFoto, calidad: number): Blob | null {
+  try {
+    return blobDesdeDataUrl(canvas.toDataURL(formato, calidad));
+  } catch {
+    return null;
+  }
+}
+
+// El iPhone a veces no arma webp: devuelve png, o nada. En ese caso se usa jpeg.
+async function exportarLienzo(
+  canvas: HTMLCanvasElement,
+  formato: FormatoFoto,
+  calidad: number,
+): Promise<Blob | null> {
+  const porToBlob = await new Promise<Blob | null>((resolve) => {
+    try {
+      canvas.toBlob((blob) => resolve(blob && blob.size > 0 ? blob : null), formato, calidad);
+    } catch {
+      resolve(null);
+    }
+  });
+
+  const candidato = porToBlob ?? dataUrlDelLienzo(canvas, formato, calidad);
+  if (!candidato) return null;
+
+  const real = await formatoReal(candidato);
+  if (real !== formato) return null;
+  return candidato.type === formato ? candidato : new Blob([candidato], { type: formato });
+}
+
+export function rutaDeFoto(file: File, carpeta: string): { path: string; contentType: FormatoFoto } {
+  const jpeg = file.type === "image/jpeg";
+  return {
+    path: `${carpeta}/avatar.${jpeg ? "jpg" : "webp"}`,
+    contentType: jpeg ? "image/jpeg" : "image/webp",
+  };
+}
+
+export async function prepararFotoLiviana(file: File, uso: "perfil" | "sala"): Promise<File> {
   if (!file.type.startsWith("image/")) {
     throw new Error("Elegí una foto.");
   }
@@ -65,6 +149,7 @@ export async function prepararFotoLiviana(
   if (file.type === "image/webp" && file.size <= limites.pesoMax) {
     return file;
   }
+
   const imagen = await abrirImagen(file);
 
   try {
@@ -74,6 +159,7 @@ export async function prepararFotoLiviana(
 
     let lado = limites.maxLado;
     let calidad = 0.72;
+    let formato: FormatoFoto = elNavegadorArmaWebp() ? "image/webp" : "image/jpeg";
     let lista: Blob | null = null;
 
     for (let intento = 0; intento < 8; intento += 1) {
@@ -83,14 +169,39 @@ export async function prepararFotoLiviana(
       const canvas = document.createElement("canvas");
       canvas.width = ancho;
       canvas.height = alto;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        throw new Error("No se pudo preparar la foto.");
-      }
-      imagen.draw(ctx, ancho, alto);
-      lista = await aWebp(canvas, calidad);
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText = "position:fixed;left:-9999px;top:0;pointer-events:none";
+      document.body?.appendChild(canvas);
 
-      if (lista?.type === "image/webp" && lista.size <= limites.pesoMax) {
+      try {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          throw new Error("No se pudo preparar la foto.");
+        }
+
+        const dibujar = () => {
+          if (formato === "image/jpeg") {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, ancho, alto);
+          }
+          imagen.draw(ctx, ancho, alto);
+        };
+
+        dibujar();
+        let blob = await exportarLienzo(canvas, formato, calidad);
+        if (!blob && formato === "image/webp") {
+          formato = "image/jpeg";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, ancho, alto);
+          imagen.draw(ctx, ancho, alto);
+          blob = await exportarLienzo(canvas, "image/jpeg", calidad);
+        }
+        lista = blob;
+      } finally {
+        canvas.remove();
+      }
+
+      if (lista && lista.size <= limites.pesoMax) {
         break;
       }
 
@@ -106,11 +217,14 @@ export async function prepararFotoLiviana(
       }
     }
 
-    if (!lista || lista.type !== "image/webp") {
+    if (!lista || (lista.type !== "image/webp" && lista.type !== "image/jpeg")) {
       throw new Error("No se pudo preparar la foto.");
     }
 
-    return new File([lista], "foto.webp", { type: "image/webp" });
+    const jpeg = lista.type === "image/jpeg";
+    return new File([lista], jpeg ? "foto.jpg" : "foto.webp", {
+      type: jpeg ? "image/jpeg" : "image/webp",
+    });
   } finally {
     imagen.close();
   }

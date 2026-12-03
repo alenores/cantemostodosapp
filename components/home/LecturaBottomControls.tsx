@@ -69,6 +69,7 @@ export default function LecturaBottomControls({
 
   return (
     <div
+      data-lectura-control=""
       className="fixed z-[45] flex flex-col items-end gap-2 lg:flex-row lg:items-center"
       style={{
         bottom: bottomCss ?? getLecturaAutoScrollBottomCss(),
@@ -88,6 +89,7 @@ export default function LecturaBottomControls({
             <>
               <TapButton
                 type="button"
+                data-lectura-transporte=""
                 onClick={onCompasTogglePlayback}
                 disabled={!compasCanPlay}
                 aria-label={

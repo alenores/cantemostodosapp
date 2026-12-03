@@ -10,6 +10,8 @@ import { OFFLINE_GUEST_USUARIO } from "@/lib/auth/offline-entry";
 import {
   HUB_DESTINATION_AFINADOR_DESCRIPTION,
   HUB_DESTINATION_AFINADOR_LABEL,
+  HUB_DESTINATION_GRABACIONES_DESCRIPTION,
+  HUB_DESTINATION_GRABACIONES_LABEL,
   HUB_DESTINATION_CANCIONERO_DESCRIPTION,
   HUB_DESTINATION_CANCIONERO_LABEL,
   HUB_DESTINATION_INDIVIDUAL_DESCRIPTION,
@@ -23,7 +25,7 @@ import {
 import type { UsuarioActivo } from "@/types";
 import { useSolicitudes } from "@/hooks/useSolicitudes";
 import { SOLICITUDES_HREF } from "@/lib/solicitudes";
-import { Bell, Gauge, Guitar, Library, ListPlus, Loader2, MicVocal, Users, WifiOff } from "lucide-react";
+import { Bell, Gauge, Guitar, Library, ListPlus, Loader2, Mic, MicVocal, Users, WifiOff } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 type HomeHubDestinationsProps = {
@@ -144,6 +146,31 @@ export default function HomeHubDestinations({
           pending={pendingHref === "/salas"}
           trailing={!online ? <WifiOff className="size-4 text-[#c5c5cb]" /> : null}
         />
+
+        <div className="col-span-2 min-w-0">
+          <TapButton
+            type="button"
+            aria-label={`Ir a Grabaciones: ${HUB_DESTINATION_GRABACIONES_DESCRIPTION}`}
+            onClick={() => goTo("/grabaciones")}
+            disabled={pendingHref === "/grabaciones"}
+            className="home-destination-card relative flex w-full items-center gap-4 rounded-[24px] px-5 py-4 text-left"
+          >
+            {pendingHref === "/grabaciones" ? (
+              <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-bg-app/55" aria-hidden="true">
+                <Loader2 className="size-6 animate-spin text-text-primary" />
+              </span>
+            ) : null}
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-bg-darker text-text-primary" aria-hidden="true">
+              <Mic className="size-7" strokeWidth={2.2} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-extrabold uppercase tracking-[0.015em] text-[#f5f5f7]">
+                {HUB_DESTINATION_GRABACIONES_LABEL}
+              </span>
+              <span className="mt-1 block text-[13px] text-[#8e8e93]">Grabarte</span>
+            </span>
+          </TapButton>
+        </div>
 
         {isLoggedIn ? (
           <HomeDestinationCard

@@ -52,21 +52,19 @@ export function buildCancioneroLecturaNavItems({
 }): LecturaFabItem[] {
   return [
     {
-      key: "anterior",
+      key: "anterior-siguiente",
       icon: SkipBack,
       label: "Anterior",
+      soloIcono: true,
       disabled: !tieneAnterior,
       className: "lg:hidden",
       onClick: onAnterior,
-    },
-    {
-      key: "siguiente",
-      icon: SkipForward,
-      label: "Siguiente",
-      iconAfter: true,
-      disabled: !tieneSiguiente,
-      className: "lg:hidden",
-      onClick: onSiguiente,
+      alLado: {
+        icon: SkipForward,
+        label: "Siguiente",
+        disabled: !tieneSiguiente,
+        onClick: onSiguiente,
+      },
     },
   ];
 }

@@ -27,6 +27,7 @@ export const OFFLINE_SHELL_URLS = [
   "/practica/entrenador-canciones/editor",
   "/practica/entrenador-canciones/ver",
   "/herramientas/afinador",
+  "/grabaciones",
 ] as const;
 
 export const OFFLINE_SHELL_CACHE = "app-shell-offline-v2";

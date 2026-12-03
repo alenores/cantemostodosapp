@@ -4,6 +4,7 @@ import {
 } from "@/lib/cancionero-hub-modules";
 import {
   HUB_DESTINATION_AFINADOR_DESCRIPTION,
+  HUB_DESTINATION_GRABACIONES_DESCRIPTION,
   HUB_DESTINATION_CANCIONERO_DESCRIPTION,
   HUB_DESTINATION_INDIVIDUAL_DESCRIPTION,
   HUB_DESTINATION_PRACTICA_DESCRIPTION,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/herramientas-product";
 import {
   Library,
+  Mic,
   MicVocal,
   Music2,
   Users,
@@ -29,7 +31,7 @@ export type PcNavSection = {
 
 export type PcSidebarLinkSection = {
   type: "link";
-  id: "individual" | "salas";
+  id: "individual" | "salas" | "grabaciones";
   label: string;
   description: string;
   icon: LucideIcon;
@@ -86,6 +88,16 @@ export const PC_SIDEBAR_SECTIONS: PcSidebarSection[] = [
     items: CANCIONERO_HUB_MODULES.filter(
       (module) => module.section === "herramientas",
     ),
+  },
+  {
+    type: "link",
+    id: "grabaciones",
+    label: "Grabaciones",
+    description: HUB_DESTINATION_GRABACIONES_DESCRIPTION,
+    icon: Mic,
+    href: "/grabaciones",
+    isActive: (pathname) =>
+      pathname === "/grabaciones" || pathname.startsWith("/grabaciones/"),
   },
   {
     type: "expandable",

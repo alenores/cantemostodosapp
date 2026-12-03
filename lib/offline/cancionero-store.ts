@@ -92,6 +92,17 @@ function parseLocalCifrado(
   return value;
 }
 
+export async function getCancioneroLocalNombre(id: number): Promise<string | null> {
+  if (!isOfflineBrowser()) {
+    return null;
+  }
+
+  const db = await getOfflineDb();
+  const record = await db.get("canciones", id);
+  const nombre = record?.nombre?.trim();
+  return nombre ? nombre : null;
+}
+
 export async function getCancioneroLocalCifradoDetalle(
   id: number,
 ): Promise<CancionCifradoDetalle | null> {

@@ -7,7 +7,7 @@ import { olvidarPantallasGuardadas, warmOfflineCache } from "@/lib/offline/warm-
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 const inputClassName =
   "min-h-11 w-full rounded-[10px] border border-border bg-bg-card px-4 text-base text-text-primary placeholder:text-text-muted outline-none focus:border-accent";
@@ -15,14 +15,26 @@ const inputClassName =
 const buttonClassName =
   "min-h-11 w-full rounded-[10px] bg-accent px-4 text-base font-semibold text-white transition-[opacity] duration-350 disabled:opacity-60";
 
+function leerNext(): string {
+  if (typeof window === "undefined") return "/";
+  const raw = new URLSearchParams(window.location.search).get("next");
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
+}
+
 export default function RegistroPage() {
   const router = useRouter();
   const startNavigation = useStartNavigation();
+  const [nextPath, setNextPath] = useState("/");
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNextPath(leerNext());
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +61,7 @@ export default function RegistroPage() {
     void warmOfflineCache({ force: true });
     router.refresh();
     startNavigation();
-    router.push("/");
+    router.push(leerNext());
   }
 
   return (
@@ -118,7 +130,10 @@ export default function RegistroPage() {
 
         <p className="mt-6 text-center text-sm text-text-secondary">
           ¿Ya tenés cuenta?{" "}
-          <Link href="/auth/login" className="text-accent underline">
+          <Link
+            href={nextPath === "/" ? "/auth/login" : `/auth/login?next=${encodeURIComponent(nextPath)}`}
+            className="text-accent underline"
+          >
             Iniciá sesión
           </Link>
         </p>

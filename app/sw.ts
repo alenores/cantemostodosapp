@@ -29,7 +29,7 @@ declare const self: ServiceWorkerGlobalScope;
  * Pantalla nueva que deba abrir sin señal → a `OFFLINE_SHELL_URLS`, no solo acá.
  */
 const APP_SHELL_PATHS =
-  /^\/($|salas|canciones(\/.*)?|herramientas(\/.*)?|practica(\/.*)?|individual|auth\/login|~offline|pwa-boot\.html)$/;
+  /^\/($|salas|canciones(\/.*)?|herramientas(\/.*)?|practica(\/.*)?|individual|grabaciones|auth\/login|~offline|pwa-boot\.html)$/;
 
 const SHELL_CACHE = OFFLINE_SHELL_CACHE;
 const SHELL_NETWORK_TIMEOUT_MS = process.env.NODE_ENV === "development" ? 15_000 : 4_000;

@@ -23,7 +23,8 @@ import type { ModoTonal } from "@/lib/cifrado-escala";
 import type { LetraZoomLevel } from "@/lib/letra-zoom";
 import { LETRA_ZOOM_MAX_LEVEL, LETRA_ZOOM_MIN_LEVEL } from "@/lib/letra-zoom";
 import type { NotacionAcordes } from "@/lib/notacion-acordes";
-import { AudioLines, Eye, EyeOff, NotebookPen, Pause, Pencil, Play, SquarePlay, X } from "lucide-react";
+import { IconoYoutube } from "@/components/video/IconoYoutube";
+import { AudioLines, Eye, EyeOff, NotebookPen, Pause, Pencil, Play, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 const LECTURA_CARD_CLASS =
@@ -70,6 +71,8 @@ type CifradoLecturaSidePanelProps = {
   };
   /** Debajo del artista. En el Cancionero, el aviso de que la canción está mal. */
   extraEncabezado?: ReactNode;
+  /** Al tocar el artista. En el Cancionero, vuelve al listado con ese artista elegido. */
+  onArtista?: () => void;
   onCerrar?: () => void;
   zoom?: {
     level: LetraZoomLevel;
@@ -81,6 +84,8 @@ type CifradoLecturaSidePanelProps = {
   onAfinador?: () => void;
   /** Sin cifrado no hay tono ni acordes: solo nombre, letra, video y afinador. */
   controlesCifrado?: boolean;
+  /** Al final de los controles, debajo del video. */
+  pie?: ReactNode;
 };
 
 function etiquetaTamanoLetra(level: LetraZoomLevel): string {
@@ -130,12 +135,14 @@ export default function CifradoLecturaSidePanel({
   onTemaLecturaChange,
   encabezado,
   extraEncabezado,
+  onArtista,
   onCerrar,
   zoom,
   onVideo,
   videoAbierto = false,
   onAfinador,
   controlesCifrado = true,
+  pie = null,
 }: CifradoLecturaSidePanelProps) {
   const tiposParaToggle = [...ANOTACION_TIPOS, ...CUERDAS_TIPOS].filter((tipo) =>
     anotacionTiposPresentes.includes(tipo),
@@ -254,7 +261,7 @@ export default function CifradoLecturaSidePanel({
             aria-label={videoAbierto ? "Cerrar video" : "Ver video"}
             className={`${LECTURA_BUTTON_CLASS} flex items-center justify-center gap-2`}
           >
-            <SquarePlay className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <IconoYoutube className="h-4 w-[1.45rem] shrink-0" />
             {videoAbierto ? "Cerrar video" : "Video"}
           </TapButton>
         ) : null}
@@ -333,6 +340,7 @@ export default function CifradoLecturaSidePanel({
             {!compasesOcultos ? (
               <TapButton
                 type="button"
+                data-lectura-transporte=""
                 onClick={onTogglePlayback}
                 disabled={!canPlay}
                 aria-label={playing ? "Pausar compás" : "Reproducir compás"}
@@ -360,7 +368,7 @@ export default function CifradoLecturaSidePanel({
             </TapButton>
 
             {!compasesOcultos ? (
-              <div>
+              <div data-lectura-transporte="">
                 <label
                   className={CIFRADO_CONTROLS_SECTION_LABEL_CLASS}
                   htmlFor="cifrado-lectura-bpm"
@@ -432,6 +440,7 @@ export default function CifradoLecturaSidePanel({
 
   return (
     <aside
+      data-lectura-control=""
       className="hidden min-h-0 shrink-0 flex-col border-r border-border bg-bg-cola-list lg:flex"
       style={{ width: getLecturaPremiumRailWidthCss() }}
       aria-label="Controles de lectura"
@@ -447,9 +456,20 @@ export default function CifradoLecturaSidePanel({
                   </h2>
                 ) : null}
                 {encabezado?.artista ? (
-                  <p className="mt-0.5 break-words text-[12px] leading-snug text-text-muted">
-                    {encabezado.artista}
-                  </p>
+                  onArtista ? (
+                    <TapButton
+                      type="button"
+                      onClick={onArtista}
+                      aria-label={`Ver canciones de ${encabezado.artista}`}
+                      className="mt-0.5 block w-full break-words text-left text-[12px] leading-snug text-text-muted"
+                    >
+                      {encabezado.artista}
+                    </TapButton>
+                  ) : (
+                    <p className="mt-0.5 break-words text-[12px] leading-snug text-text-muted">
+                      {encabezado.artista}
+                    </p>
+                  )
                 ) : null}
                 {extraEncabezado}
               </div>
@@ -466,7 +486,10 @@ export default function CifradoLecturaSidePanel({
             </div>
           </div>
         ) : null}
-        <div className="flex flex-col gap-2 px-3 py-3 pb-4">{controles}</div>
+        <div className="flex flex-col gap-2 px-3 py-3 pb-4">
+          {controles}
+          {pie ? <div className="flex justify-center pt-1">{pie}</div> : null}
+        </div>
       </div>
     </aside>
   );

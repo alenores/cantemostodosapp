@@ -35,6 +35,7 @@ const required = [
   "/practica/entrenador-canciones/editor",
   "/practica/entrenador-canciones/ver",
   "/herramientas/afinador",
+  "/grabaciones",
 ];
 
 test("todas las pantallas offline se guardan, precargan y navegan", () => {

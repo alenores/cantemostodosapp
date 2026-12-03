@@ -51,6 +51,14 @@ afirmar(reducido?.modifier === "m7", "Casos: FA#m7b5 no se redujo a FA#m7");
 afirmar(aumentado?.modifier === "" && aumentado?.noteIndex === 0, "Casos: DOaug no quedó como DO mayor");
 afirmar(casos.tonalidad_default === 9 && casos.modo_tonal_default === "menor", "Casos: tonalidad distinta de LA menor");
 
+const rotulos = join(carpeta, "rotulos.txt");
+writeFileSync(rotulos, "RIFF - E A E E\n\nLA\nHola\n\nSOLO (E A E A E) A B\n");
+const conRotulos = convertir(rotulos);
+afirmar(conRotulos.errores.length === 0, `Rótulos: errores ${JSON.stringify(conRotulos.errores)}`);
+afirmar(conRotulos.letra.split("\n")[0] === "RIFF - E A E E", "Rótulos: el riff no quedó como texto");
+afirmar(conRotulos.letra.includes("SOLO (E A E A E) A B"), "Rótulos: el solo no quedó como texto");
+afirmar(conRotulos.cantidad_acordes === 1, `Rótulos: ${conRotulos.cantidad_acordes} acordes (esperado 1)`);
+
 if (fallos.length > 0) {
   console.error(`✗ ${fallos.length} fallas:\n- ${fallos.join("\n- ")}`);
   process.exit(1);

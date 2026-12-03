@@ -193,7 +193,14 @@ export default function LoginPageClient() {
         {online && (
           <p className="mt-6 text-center text-sm text-text-secondary">
             ¿No tenés cuenta?{" "}
-            <Link href="/auth/registro" className="text-accent underline">
+            <Link
+              href={
+                nextPath === "/"
+                  ? "/auth/registro"
+                  : `/auth/registro?next=${encodeURIComponent(nextPath)}`
+              }
+              className="text-accent underline"
+            >
               Registrate
             </Link>
           </p>

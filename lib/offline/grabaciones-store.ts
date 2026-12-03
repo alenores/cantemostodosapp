@@ -11,6 +11,14 @@ export async function listarGrabaciones(userId: string): Promise<GrabacionLocalR
   return filas.sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
+export async function listarGrabacionesDeCancion(
+  userId: string,
+  cancionId: number,
+): Promise<GrabacionLocalRecord[]> {
+  const filas = await listarGrabaciones(userId);
+  return filas.filter((fila) => fila.cancion_id === cancionId);
+}
+
 export async function guardarGrabacion(registro: GrabacionLocalRecord): Promise<void> {
   const db = await getOfflineDb();
   await db.put("grabaciones", registro);

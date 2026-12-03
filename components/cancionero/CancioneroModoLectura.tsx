@@ -3,6 +3,11 @@
 import AvisoCuentaGrabar from "@/components/grabaciones/AvisoCuentaGrabar";
 import BotonGrabar, { ParadaGrabacion } from "@/components/grabaciones/BotonGrabar";
 import ConfirmarGrabacion from "@/components/grabaciones/ConfirmarGrabacion";
+import {
+  BotonListaGrabaciones,
+  CajaGrabacionesCancion,
+  ModalGrabacionesCancion,
+} from "@/components/grabaciones/GrabacionesDeCancion";
 import BotonAvisarCancion from "@/components/cancionero/BotonAvisarCancion";
 import CancioneroLecturaListaPanel from "@/components/cancionero/CancioneroLecturaListaPanel";
 import CifradoLecturaSidePanel from "@/components/cifrado/CifradoLecturaSidePanel";
@@ -20,6 +25,7 @@ import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useCancionYoutube } from "@/hooks/useCancionYoutube";
 import { useVideoLectura } from "@/hooks/useVideoLectura";
+import { useGrabacionesDeCancion } from "@/hooks/useGrabacionesDeCancion";
 import { useGrabadorLocal } from "@/hooks/useGrabadorLocal";
 import { useHardwareBack } from "@/hooks/useHardwareBack";
 import { useHaySesion } from "@/hooks/useHaySesion";
@@ -166,6 +172,8 @@ export default function CancioneroModoLectura({
   const [userId, setUserId] = useState<string | null>(null);
   const [cuentaRevisada, setCuentaRevisada] = useState(false);
   const [pedirCuenta, setPedirCuenta] = useState(false);
+  const [recargaGrabaciones, setRecargaGrabaciones] = useState(0);
+  const [listaAbierta, setListaAbierta] = useState(false);
   const nombreCancionRef = useRef(cancion.nombre);
   nombreCancionRef.current = cancion.nombre;
   const grabador = useGrabadorLocal({
@@ -177,6 +185,27 @@ export default function CancioneroModoLectura({
   descartarGrabacionRef.current = grabador.descartar;
   const grabadorRef = useRef(grabador);
   grabadorRef.current = grabador;
+  const grabacionesDeCancion = useGrabacionesDeCancion(
+    open ? cancion.id : null,
+    recargaGrabaciones,
+  );
+  const listaGrabaciones = {
+    lista: grabacionesDeCancion.lista,
+    cargando: grabacionesDeCancion.cargando,
+    sonandoId: grabacionesDeCancion.sonandoId,
+    progreso: grabacionesDeCancion.progreso,
+    onToggle: grabacionesDeCancion.alternar,
+  };
+
+  function abrirLista() {
+    setOverlayAbierto(false);
+    setListaAbierta(true);
+  }
+
+  function cerrarLista() {
+    grabacionesDeCancion.parar();
+    setListaAbierta(false);
+  }
 
   useEffect(() => {
     if (haySesion !== true) {
@@ -199,6 +228,7 @@ export default function CancioneroModoLectura({
   useEffect(() => {
     descartarGrabacionRef.current();
     setPedirCuenta(false);
+    setListaAbierta(false);
   }, [cancion.id]);
 
   useEffect(() => {
@@ -206,6 +236,7 @@ export default function CancioneroModoLectura({
   }, [open]);
 
   function tocarGrabar() {
+    grabacionesDeCancion.parar();
     if (!cuentaRevisada) return;
     if (haySesion !== true || !userId) {
       setPedirCuenta(true);
@@ -224,7 +255,13 @@ export default function CancioneroModoLectura({
       onClick={() => (grabador.grabando ? grabador.parar() : tocarGrabar())}
     />
   );
-  const pieGrabar = grabador.toma ? null : botonGrabarCancion;
+  const pieGrabar = (
+    <CajaGrabacionesCancion
+      boton={grabador.toma ? null : botonGrabarCancion}
+      limitarAlto
+      {...listaGrabaciones}
+    />
+  );
   const elegirArtista = onArtista
     ? () => {
         triggerHaptic();
@@ -287,6 +324,11 @@ export default function CancioneroModoLectura({
       return;
     }
 
+    if (listaAbierta) {
+      cerrarLista();
+      return;
+    }
+
     if (overlayAbierto) {
       setOverlayAbierto(false);
       return;
@@ -309,7 +351,7 @@ export default function CancioneroModoLectura({
     }
 
     onContraer();
-  }, [onContraer, overlayAbierto, pedirCuenta, tonoPanelAbierto, video, zoomPanelAbierto]);
+  }, [cerrarLista, listaAbierta, onContraer, overlayAbierto, pedirCuenta, tonoPanelAbierto, video, zoomPanelAbierto]);
 
   const lecturaNavItems = useMemo(() => {
     if (menuCompacto) {
@@ -541,11 +583,14 @@ export default function CancioneroModoLectura({
         onTemaLecturaChange={cambiarTemaLectura}
         pie={
           grabador.grabando || grabador.toma ? null : (
-            <BotonGrabar
-              compacto
-              cargando={grabador.iniciando}
-              onClick={tocarGrabar}
-            />
+            <div className="flex items-center gap-1.5">
+              <BotonGrabar
+                compacto
+                cargando={grabador.iniciando}
+                onClick={tocarGrabar}
+              />
+              <BotonListaGrabaciones onClick={abrirLista} />
+            </div>
           )
         }
       />
@@ -592,10 +637,13 @@ export default function CancioneroModoLectura({
         showDesktopZoom={false}
         superior={
           grabador.grabando ? (
-            <ParadaGrabacion
-              tiempo={formatoDuracion(grabador.transcurrido)}
-              onParar={grabador.parar}
-            />
+            <div className="flex items-center gap-1.5">
+              <ParadaGrabacion
+                tiempo={formatoDuracion(grabador.transcurrido)}
+                onParar={grabador.parar}
+              />
+              <BotonListaGrabaciones onClick={abrirLista} />
+            </div>
           ) : null
         }
       />
@@ -625,7 +673,11 @@ export default function CancioneroModoLectura({
             guardando={grabador.guardando}
             error={grabador.error}
             onNombre={grabador.setNombre}
-            onGuardar={() => void grabador.guardar()}
+            onGuardar={() => {
+              void grabador.guardar().then((ok) => {
+                if (ok) setRecargaGrabaciones((actual) => actual + 1);
+              });
+            }}
             onCancelar={grabador.cancelar}
           />
         </div>
@@ -644,6 +696,12 @@ export default function CancioneroModoLectura({
           </div>
         </div>
       ) : null}
+
+      <ModalGrabacionesCancion
+        abierta={listaAbierta}
+        onCerrar={cerrarLista}
+        {...listaGrabaciones}
+      />
 
       <AfinadorLayer open={afinadorOpen} onOpenChange={setAfinadorOpen} />
 

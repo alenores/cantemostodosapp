@@ -30,6 +30,7 @@ export default function GrabacionesPageClient() {
   const [cargando, setCargando] = useState(false);
   const [errorLista, setErrorLista] = useState<string | null>(null);
   const [sonandoId, setSonandoId] = useState<string | null>(null);
+  const [progreso, setProgreso] = useState(0);
   const [borrarId, setBorrarId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -40,8 +41,14 @@ export default function GrabacionesPageClient() {
   });
 
   function liberarAudio() {
-    audioRef.current?.pause();
+    const audio = audioRef.current;
+    if (audio) {
+      audio.ontimeupdate = null;
+      audio.onended = null;
+      audio.pause();
+    }
     audioRef.current = null;
+    setProgreso(0);
     if (urlRef.current) {
       URL.revokeObjectURL(urlRef.current);
       urlRef.current = null;
@@ -114,7 +121,12 @@ export default function GrabacionesPageClient() {
 
   function alternarReproduccion(fila: Fila) {
     if (sonandoId === fila.id) {
-      audioRef.current?.pause();
+      const audio = audioRef.current;
+      if (audio) {
+        audio.ontimeupdate = null;
+        audio.pause();
+      }
+      setProgreso(0);
       setSonandoId(null);
       return;
     }
@@ -123,8 +135,17 @@ export default function GrabacionesPageClient() {
     urlRef.current = url;
     const audio = new Audio(url);
     audioRef.current = audio;
-    audio.onended = () => setSonandoId(null);
+    const totalSeg = fila.duracion_ms / 1000;
+    audio.ontimeupdate = () => {
+      if (totalSeg <= 0) return;
+      setProgreso(Math.min(1, audio.currentTime / totalSeg));
+    };
+    audio.onended = () => {
+      setProgreso(1);
+      setSonandoId(null);
+    };
     void audio.play().catch(() => setErrorLista("No se pudo reproducir."));
+    setProgreso(0);
     setSonandoId(fila.id);
   }
 
@@ -196,7 +217,7 @@ export default function GrabacionesPageClient() {
             {lista.map((fila) => (
               <article
                 key={fila.id}
-                className="flex items-center gap-3 rounded-[16px] border border-border bg-bg-card px-3 py-3"
+                className="relative flex items-center gap-3 overflow-hidden rounded-[16px] border border-border bg-bg-card px-3 py-3"
               >
                 <TapButton
                   aria-label={sonandoId === fila.id ? "Pausar" : "Reproducir"}
@@ -228,6 +249,21 @@ export default function GrabacionesPageClient() {
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </TapButton>
+                {sonandoId === fila.id ? (
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/10"
+                    role="progressbar"
+                    aria-label="Avance de la grabación"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progreso * 100)}
+                  >
+                    <div
+                      className="h-full bg-accent transition-[width] duration-200 ease-linear"
+                      style={{ width: `${progreso * 100}%` }}
+                    />
+                  </div>
+                ) : null}
               </article>
             ))}
           </section>

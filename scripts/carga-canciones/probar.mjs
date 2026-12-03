@@ -59,6 +59,17 @@ afirmar(conRotulos.letra.split("\n")[0] === "RIFF - E A E E", "Rótulos: el riff
 afirmar(conRotulos.letra.includes("SOLO (E A E A E) A B"), "Rótulos: el solo no quedó como texto");
 afirmar(conRotulos.cantidad_acordes === 1, `Rótulos: ${conRotulos.cantidad_acordes} acordes (esperado 1)`);
 
+const estribillo = join(carpeta, "estribillo.txt");
+writeFileSync(estribillo, "[ESTRIBILLO]\nLA\nHola\n");
+const conEstribillo = convertir(estribillo);
+afirmar(conEstribillo.errores.length === 0, `Estribillo: errores ${JSON.stringify(conEstribillo.errores)}`);
+afirmar(conEstribillo.letra.split("\n")[0] === "[ESTRIBILLO]", "Estribillo: el rótulo no quedó como texto");
+afirmar(conEstribillo.cantidad_acordes === 1, `Estribillo: ${conEstribillo.cantidad_acordes} acordes (esperado 1)`);
+afirmar(
+  conEstribillo.cifrado.acordes[0]?.lineIndex === 1 && conEstribillo.cifrado.acordes[0]?.noteIndex === 9,
+  "Estribillo: el LA no quedó sobre la letra",
+);
+
 if (fallos.length > 0) {
   console.error(`✗ ${fallos.length} fallas:\n- ${fallos.join("\n- ")}`);
   process.exit(1);

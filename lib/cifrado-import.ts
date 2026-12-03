@@ -44,7 +44,7 @@ const SECTION_LINE_PATTERN =
   /^(intro|estribillo|coro|verso|puente|final|outro|solo|pre\s*-?\s*coro)\b/i;
 
 function isLikelySectionLine(line: string): boolean {
-  const trimmed = line.trim();
+  const trimmed = line.trim().replace(/^[[(]+/, "").replace(/[\])]+$/, "");
 
   if (!trimmed) {
     return false;

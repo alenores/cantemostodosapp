@@ -2,6 +2,11 @@
 
 import AppReadyMarker from "@/components/AppReadyMarker";
 import BotonGrabar, { ParadaGrabacion } from "@/components/grabaciones/BotonGrabar";
+import {
+  BotonListaGrabaciones,
+  CajaGrabacionesCancion,
+  ModalGrabacionesCancion,
+} from "@/components/grabaciones/GrabacionesDeCancion";
 import GrabacionLecturaAviso from "@/components/grabaciones/GrabacionLecturaAviso";
 import LecturaBottomControls from "@/components/home/LecturaBottomControls";
 import ModoLecturaOverlay from "@/components/home/ModoLecturaOverlay";
@@ -17,6 +22,7 @@ import AfinadorLayer from "@/components/ui/AfinadorLayer";
 import VideoFlotante from "@/components/video/VideoFlotante";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useCancionYoutube } from "@/hooks/useCancionYoutube";
+import { useGrabacionesDeCancion } from "@/hooks/useGrabacionesDeCancion";
 import { useGrabacionLectura } from "@/hooks/useGrabacionLectura";
 import { useColaIndividual } from "@/hooks/useColaIndividual";
 import { useVideoLectura } from "@/hooks/useVideoLectura";
@@ -98,23 +104,57 @@ export default function HomePageShell() {
     nombre: cola.cancionActiva?.nombre ?? "",
     clave: cancionActivaScrollKey,
   });
+  const [recargaGrabaciones, setRecargaGrabaciones] = useState(0);
+  const [listaAbierta, setListaAbierta] = useState(false);
+  const grabacionesDeCancion = useGrabacionesDeCancion(
+    modoLectura ? cancionActivaCancioneroId : null,
+    recargaGrabaciones,
+  );
+  const listaGrabaciones = {
+    lista: grabacionesDeCancion.lista,
+    cargando: grabacionesDeCancion.cargando,
+    sonandoId: grabacionesDeCancion.sonandoId,
+    progreso: grabacionesDeCancion.progreso,
+    onToggle: grabacionesDeCancion.alternar,
+  };
 
   function tocarGrabar() {
+    grabacionesDeCancion.parar();
     if (grabacion.tocar() !== "espera") setOverlayAbierto(false);
   }
 
-  const pieGrabarPanel =
-    !cola.cancionActiva || grabacion.toma ? null : (
-      <BotonGrabar
-        compacto
-        grabando={grabacion.grabando}
-        cargando={grabacion.iniciando}
-        onClick={() => (grabacion.grabando ? grabacion.parar() : tocarGrabar())}
-      />
-    );
+  function abrirLista() {
+    setOverlayAbierto(false);
+    setListaAbierta(true);
+  }
+
+  function cerrarLista() {
+    grabacionesDeCancion.parar();
+    setListaAbierta(false);
+  }
+
+  const pieGrabarPanel = !cola.cancionActiva ? null : (
+    <CajaGrabacionesCancion
+      boton={
+        grabacion.toma ? null : (
+          <BotonGrabar
+            compacto
+            grabando={grabacion.grabando}
+            cargando={grabacion.iniciando}
+            onClick={() => (grabacion.grabando ? grabacion.parar() : tocarGrabar())}
+          />
+        )
+      }
+      limitarAlto
+      {...listaGrabaciones}
+    />
+  );
   const pieGrabarMenu =
     !cola.cancionActiva || grabacion.grabando || grabacion.toma ? null : (
-      <BotonGrabar compacto cargando={grabacion.iniciando} onClick={tocarGrabar} />
+      <div className="flex items-center gap-1.5">
+        <BotonGrabar compacto cargando={grabacion.iniciando} onClick={tocarGrabar} />
+        <BotonListaGrabaciones onClick={abrirLista} />
+      </div>
     );
 
   const {
@@ -212,6 +252,11 @@ export default function HomePageShell() {
       return;
     }
 
+    if (listaAbierta) {
+      cerrarLista();
+      return;
+    }
+
     if (overlayAbierto) {
       setOverlayAbierto(false);
       return;
@@ -220,7 +265,7 @@ export default function HomePageShell() {
     if (grabacion.alVolver()) return;
 
     salirModoLectura();
-  }, [grabacion.alVolver, overlayAbierto, salirModoLectura, tonoPanelAbierto, video, zoomPanelAbierto]);
+  }, [cerrarLista, grabacion.alVolver, listaAbierta, overlayAbierto, salirModoLectura, tonoPanelAbierto, video, zoomPanelAbierto]);
 
   useHardwareBack(modoLectura, handleModoLecturaBack);
 
@@ -578,12 +623,21 @@ export default function HomePageShell() {
             }
             superior={
               grabacion.grabando ? (
-                <ParadaGrabacion
-                  tiempo={formatoDuracion(grabacion.transcurrido)}
-                  onParar={grabacion.parar}
-                />
+                <div className="flex items-center gap-1.5">
+                  <ParadaGrabacion
+                    tiempo={formatoDuracion(grabacion.transcurrido)}
+                    onParar={grabacion.parar}
+                  />
+                  <BotonListaGrabaciones onClick={abrirLista} />
+                </div>
               ) : null
             }
+          />
+
+          <ModalGrabacionesCancion
+            abierta={listaAbierta}
+            onCerrar={cerrarLista}
+            {...listaGrabaciones}
           />
 
           <GrabacionLecturaAviso
@@ -595,7 +649,11 @@ export default function HomePageShell() {
             pedirCuenta={grabacion.pedirCuenta}
             nextPath="/individual"
             onNombre={grabacion.setNombre}
-            onGuardar={() => void grabacion.guardar()}
+            onGuardar={() => {
+              void grabacion.guardar().then((ok) => {
+                if (ok) setRecargaGrabaciones((actual) => actual + 1);
+              });
+            }}
             onCancelar={grabacion.cancelar}
             onCerrarAviso={grabacion.cerrarAviso}
           />

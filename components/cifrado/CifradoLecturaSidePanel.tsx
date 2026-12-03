@@ -488,7 +488,7 @@ export default function CifradoLecturaSidePanel({
         ) : null}
         <div className="flex flex-col gap-2 px-3 py-3 pb-4">
           {controles}
-          {pie ? <div className="flex justify-center pt-1">{pie}</div> : null}
+          {pie ? <div className="pt-1">{pie}</div> : null}
         </div>
       </div>
     </aside>

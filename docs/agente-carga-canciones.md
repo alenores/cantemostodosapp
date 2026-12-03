@@ -215,8 +215,7 @@ node scripts/carga-canciones/convertir.mjs cancion.txt
   paréntesis de las líneas de acordes (`( D G D G )` → `D G D G`). Tras convertir, **mirar los renglones**: letra,
   y los acordes en el renglón que corresponde.
 - **Manías del convertidor** (es el del editor; se resuelven en el texto de entrada):
-  - Rótulos con corchetes que empiezan con una nota (`[Estribillo]` se lee como acorde MI): escribirlos
-    `Estribillo:`.
+  - Un rótulo entre corchetes (`[ESTRIBILLO]`, `[VERSO]`) queda como texto. No se lee como acorde.
   - `INTRO: Bm A x2` parte el renglón y deja `x2` suelto: sacar el `x2` de la línea de acordes.
   - `INTRO x2: Bm A` pierde los acordes: usar `INTRO: Bm A`.
   - Un renglón de letra que empieza con «Solo» se toma como rótulo de solo y sus acordes quedan en el renglón de

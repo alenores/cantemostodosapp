@@ -166,6 +166,19 @@ export default function ModoLecturaOverlay({
     });
   }
 
+  if (showTonoOption && onToggleAcordesSimples) {
+    items.push({
+      key: "acordes-simples",
+      label: acordesSimples ? "Original" : "Simple",
+      labelClassName: acordesSimples
+        ? undefined
+        : `font-semibold ${CIFRADO_ACORDE_TEXT_CLASS}`,
+      onClick: onToggleAcordesSimples,
+      className: "lg:hidden",
+      closeOnClick: false,
+    });
+  }
+
   if (showTonoOption && onAbrirTono) {
     const tonoSteps =
       tonalidadIndex != null && onTonalidadChange
@@ -201,19 +214,6 @@ export default function ModoLecturaOverlay({
       className: "lg:hidden",
       closeOnClick: true,
       steps: tonoSteps,
-    });
-  }
-
-  if (showTonoOption && onToggleAcordesSimples) {
-    items.push({
-      key: "acordes-simples",
-      label: acordesSimples ? "Original" : "Simple",
-      labelClassName: acordesSimples
-        ? undefined
-        : `font-semibold ${CIFRADO_ACORDE_TEXT_CLASS}`,
-      onClick: onToggleAcordesSimples,
-      className: "lg:hidden",
-      closeOnClick: false,
     });
   }
 

@@ -27,8 +27,9 @@ type UseModoLecturaCocinaOptions = {
   playbackEnabled?: boolean;
   syncEnabled?: boolean;
   /**
-   * Al tocar la letra o un control (tamaño, tono, ocultar acordes…),
-   * frena el scroll automático y el play. En salas no: el avance es compartido.
+   * Al tocar un control (tamaño, tono, ocultar acordes…),
+   * frena el scroll automático y el play. Mover la letra con el dedo
+   * no lo frena: sigue desde donde quedó. En salas no: el avance es compartido.
    */
   detenerAlInteractuar?: boolean;
   onSyncStateChange?: (state: LecturaScrollSyncState) => void;

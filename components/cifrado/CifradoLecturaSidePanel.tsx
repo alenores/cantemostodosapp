@@ -326,6 +326,18 @@ export default function CifradoLecturaSidePanel({
 
   const tonoCard = controlesCifrado ? (
     <div className={LECTURA_CARD_CLASS}>
+      {onToggleAcordesSimples ? (
+        <TapButton
+          type="button"
+          onClick={onToggleAcordesSimples}
+          aria-pressed={acordesSimples}
+          className={`mb-3 w-full rounded-[10px] border border-border bg-bg-darker py-2.5 text-sm font-semibold ${
+            acordesSimples ? "text-text-secondary" : CIFRADO_ACORDE_TEXT_CLASS
+          }`}
+        >
+          {acordesSimples ? "Original" : "Simple"}
+        </TapButton>
+      ) : null}
       <CifradoTonalidadFields
         idPrefix="cifrado-lectura"
         notacion={notacion === "numero" ? "es" : notacion}
@@ -337,18 +349,6 @@ export default function CifradoLecturaSidePanel({
         onTonalidadChange={onTonalidadChange}
         onModoTonalChange={onModoTonalChange}
       />
-      {onToggleAcordesSimples ? (
-        <TapButton
-          type="button"
-          onClick={onToggleAcordesSimples}
-          aria-pressed={acordesSimples}
-          className={`mt-3 w-full rounded-[10px] border border-border bg-bg-darker py-2.5 text-sm font-semibold ${
-            acordesSimples ? "text-text-secondary" : CIFRADO_ACORDE_TEXT_CLASS
-          }`}
-        >
-          {acordesSimples ? "Original" : "Simple"}
-        </TapButton>
-      ) : null}
     </div>
   ) : null;
 

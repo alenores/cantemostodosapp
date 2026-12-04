@@ -27,7 +27,8 @@ type UseLetraAutoScrollOptions = {
   /** Iframe embebido (Cifra Club): auto-scroll visual vía marginTop. */
   embedIframeRef?: RefObject<HTMLIFrameElement | null>;
   /**
-   * Al tocar la letra (o la rueda), el avance se apaga y no retoma.
+   * Al tocar la letra, el compás se frena. El desplazamiento sigue
+   * desde el lugar donde quedó el dedo.
    * En salas queda apagado: el scroll es de todos.
    */
   detenerAlInteractuar?: boolean;
@@ -127,7 +128,6 @@ export function useLetraAutoScroll(
   const onSyncStateChangeRef = useRef(onSyncStateChange);
   const detenerAlInteractuarRef = useRef(detenerAlInteractuar);
   const onInteraccionUsuarioRef = useRef(onInteraccionUsuario);
-  const detenerRef = useRef<() => void>(() => {});
   const scrollEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [autoScrollLevel, setAutoScrollLevel] = useState(0);
@@ -345,8 +345,6 @@ export function useLetraAutoScroll(
     setAutoScrollLevel(0);
   }, [applyOffsetPx, captureAnchorFromCurrentOffset, computeOffsetPxFromAnchor]);
 
-  detenerRef.current = detener;
-
   const reset = useCallback(() => {
     scrollRef.current?.scrollTo(0, 0);
     autoScrollOffsetRef.current = 0;
@@ -502,12 +500,11 @@ export function useLetraAutoScroll(
       }
     }
 
-    function frenarSiCorresponde() {
+    function frenarCompasSiCorresponde() {
       if (!detenerAlInteractuarRef.current) {
         return;
       }
 
-      detenerRef.current();
       onInteraccionUsuarioRef.current?.();
     }
 
@@ -516,7 +513,7 @@ export function useLetraAutoScroll(
         return;
       }
 
-      frenarSiCorresponde();
+      frenarCompasSiCorresponde();
 
       if (isInteractiveTarget(event.target)) {
         return;
@@ -548,7 +545,7 @@ export function useLetraAutoScroll(
         return;
       }
 
-      frenarSiCorresponde();
+      frenarCompasSiCorresponde();
 
       if (isInteractiveTarget(event.target)) {
         return;
@@ -574,11 +571,7 @@ export function useLetraAutoScroll(
         return;
       }
 
-      if (detenerAlInteractuarRef.current) {
-        frenarSiCorresponde();
-        return;
-      }
-
+      frenarCompasSiCorresponde();
       beginManualScroll();
 
       if (wheelEndTimer) {

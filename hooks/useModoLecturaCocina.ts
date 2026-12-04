@@ -53,6 +53,7 @@ export function useModoLecturaCocina({
   const [afinadorOpen, setAfinadorOpen] = useState(false);
   const [compasesOcultos, setCompasesOcultos] = useState(false);
   const [acordesOcultos, setAcordesOcultos] = useState(false);
+  const [acordesSimples, setAcordesSimples] = useState(false);
   const [zoomPanelAbierto, setZoomPanelAbierto] = useState(false);
   const [tonoPanelAbierto, setTonoPanelAbierto] = useState(false);
   const [lecturaCompasPlayback, setLecturaCompasPlayback] =
@@ -147,6 +148,7 @@ export function useModoLecturaCocina({
   useEffect(() => {
     setCompasesOcultos(false);
     setAcordesOcultos(false);
+    setAcordesSimples(false);
     setZoomPanelAbierto(false);
     setTonoPanelAbierto(false);
     setOverlayAbierto(false);
@@ -158,6 +160,10 @@ export function useModoLecturaCocina({
 
   const toggleAcordesOcultos = useCallback(() => {
     setAcordesOcultos((ocultos) => !ocultos);
+  }, []);
+
+  const toggleAcordesSimples = useCallback(() => {
+    setAcordesSimples((simple) => !simple);
   }, []);
 
   const abrirZoom = useCallback(() => {
@@ -192,6 +198,7 @@ export function useModoLecturaCocina({
     setAfinadorOpen(false);
     setCompasesOcultos(false);
     setAcordesOcultos(false);
+    setAcordesSimples(false);
   }, []);
 
   return {
@@ -205,6 +212,8 @@ export function useModoLecturaCocina({
     acordesOcultos,
     toggleAcordesOcultos,
     setAcordesOcultos,
+    acordesSimples,
+    toggleAcordesSimples,
     zoomPanelAbierto,
     setZoomPanelAbierto,
     tonoPanelAbierto,

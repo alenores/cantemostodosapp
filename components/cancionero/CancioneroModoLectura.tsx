@@ -114,6 +114,8 @@ export default function CancioneroModoLectura({
     toggleCompasesOcultos,
     acordesOcultos,
     toggleAcordesOcultos,
+    acordesSimples,
+    toggleAcordesSimples,
     zoomPanelAbierto,
     setZoomPanelAbierto,
     tonoPanelAbierto,
@@ -434,6 +436,8 @@ export default function CancioneroModoLectura({
               onToggleCompasesOcultos={toggleCompasesOcultos}
               acordesOcultos={acordesOcultos}
               onToggleAcordesOcultos={toggleAcordesOcultos}
+              acordesSimples={acordesSimples}
+              onToggleAcordesSimples={toggleAcordesSimples}
               onCompasPlaybackStateChange={
                 handleLecturaCompasPlaybackStateChange
               }
@@ -563,6 +567,8 @@ export default function CancioneroModoLectura({
         hasCompases={Boolean(lecturaCompasPlayback?.hasCompases)}
         compasesOcultos={compasesOcultos}
         acordesOcultos={acordesOcultos}
+        acordesSimples={acordesSimples}
+        onToggleAcordesSimples={toggleAcordesSimples}
         showAcordesOption={showCifradoAvanzado}
         showTonoOption={Boolean(lecturaTonalidad)}
         showZoomOption={lecturaZoomEligible}

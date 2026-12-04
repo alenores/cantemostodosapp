@@ -10,10 +10,9 @@ import type {
 import type { TonalidadInferCandidate } from "@/lib/cifrado-tonalidad-infer";
 import type { ModoTonal } from "@/lib/cifrado-escala";
 import type { NotacionAcordes } from "@/lib/notacion-acordes";
-import ArtistaSelector from "@/components/cifrado/ArtistaSelector";
+import CampoArtistaVinculo from "@/components/cifrado/CampoArtistaVinculo";
 import CancionRepetidaAviso from "@/components/cifrado/CancionRepetidaAviso";
-import { buscarArtistaCoincidente } from "@/lib/artistas-match";
-import type { Artista } from "@/types";
+import { useArtistaVinculo } from "@/hooks/useArtistaVinculo";
 import { ArrowLeftRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -36,9 +35,8 @@ type CifradoIngresoTonalidadInferModalProps = {
   zIndex?: number;
   /** En el entrenador no se compara con el cancionero. */
   avisarCancionRepetida?: boolean;
-  /** Lista de artistas para elegir; vacía = sin lista (no se pudo cargar). */
-  artistas?: Artista[];
-  onArtistaAgregado?: (artista: Artista) => void;
+  /** Si es false, un artista que no está en la lista no se crea. */
+  crearArtistaNuevo?: boolean;
   onConfirm: (result: PasteIngresoConfirmResult) => void;
   onDismiss: () => void;
 };
@@ -63,8 +61,7 @@ export function CifradoIngresoTonalidadInferModal({
   notacion = "es",
   zIndex = 70,
   avisarCancionRepetida = true,
-  artistas = [],
-  onArtistaAgregado,
+  crearArtistaNuevo = true,
   onConfirm,
   onDismiss,
 }: CifradoIngresoTonalidadInferModalProps) {
@@ -72,8 +69,10 @@ export function CifradoIngresoTonalidadInferModal({
   const [modoTonal, setModoTonal] = useState<ModoTonal | null>(null);
   const [nombre, setNombre] = useState("");
   const [artista, setArtista] = useState("");
-  const [artistaId, setArtistaId] = useState<string | null>(null);
   const [eliminate, setEliminate] = useState(true);
+  const vinculo = useArtistaVinculo(artista, setArtista, {
+    crearSiNuevo: crearArtistaNuevo,
+  });
 
   useEffect(() => {
     if (!open) {
@@ -87,13 +86,8 @@ export function CifradoIngresoTonalidadInferModal({
     setTonalidadIndex(initial?.tonalidadIndex ?? null);
     setModoTonal(initial?.modoTonal ?? null);
     setNombre(analysis?.suggestedNombre ?? "");
-    const sugerido = analysis?.suggestedArtista ?? "";
-    const exacto = buscarArtistaCoincidente(sugerido, artistas).exacto;
-    setArtista(exacto?.nombre ?? sugerido);
-    setArtistaId(exacto?.id ?? null);
+    setArtista(analysis?.suggestedArtista ?? "");
     setEliminate(Boolean(analysis?.textToEliminate?.trim()));
-    // La lista de artistas solo se usa al abrir; no reiniciar el formulario si se agrega uno.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, analysis, candidates]);
 
   if (!open) {
@@ -114,11 +108,13 @@ export function CifradoIngresoTonalidadInferModal({
         ? { tonalidadIndex, modoTonal }
         : null;
 
+    const elegido = vinculo.resultado.tipo === "seguro" ? vinculo.resultado.artista : null;
+
     onConfirm({
       tonalidad,
       nombre: nombre.trim(),
-      artista: artista.trim(),
-      artistaId,
+      artista: (elegido?.nombre ?? artista).trim(),
+      artistaId: elegido?.id ?? null,
       eliminate: showEliminate ? eliminate : false,
     });
   }
@@ -224,10 +220,8 @@ export function CifradoIngresoTonalidadInferModal({
                     aria-label="Intercambiar título y artista"
                     title="Intercambiar"
                     onClick={() => {
-                      const exacto = buscarArtistaCoincidente(nombre, artistas).exacto;
                       setNombre(artista);
-                      setArtista(exacto?.nombre ?? nombre);
-                      setArtistaId(exacto?.id ?? null);
+                      setArtista(nombre);
                     }}
                     className="mb-1.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-letra-bg text-text-secondary transition-colors hover:border-accent/60 hover:text-text-primary"
                   >
@@ -238,33 +232,22 @@ export function CifradoIngresoTonalidadInferModal({
                   <CancionRepetidaAviso nombre={nombre} artista={artista} />
                 ) : null}
 
-                <label htmlFor="paste-ingreso-artista">
-                  <span className={CIFRADO_CONTROLS_SECTION_LABEL_CLASS}>
-                    Artista
-                  </span>
-                  {artistas.length > 0 ? (
-                    <ArtistaSelector
-                      id="paste-ingreso-artista"
-                      artistas={artistas}
-                      artistaId={artistaId}
-                      textoDetectado={artista}
-                      selectClassName={PASTE_FIELD_CLASS}
-                      onElegir={(elegido) => {
-                        setArtistaId(elegido?.id ?? null);
-                        setArtista(elegido?.nombre ?? "");
-                      }}
-                      onAgregado={onArtistaAgregado}
-                    />
-                  ) : (
+                <div>
+                  <label htmlFor="paste-ingreso-artista">
+                    <span className={CIFRADO_CONTROLS_SECTION_LABEL_CLASS}>
+                      Artista
+                    </span>
                     <input
                       id="paste-ingreso-artista"
                       value={artista}
                       onChange={(event) => setArtista(event.target.value)}
                       className={PASTE_FIELD_CLASS}
                       placeholder="Artista"
+                      autoComplete="off"
                     />
-                  )}
-                </label>
+                  </label>
+                  <CampoArtistaVinculo vinculo={vinculo} texto={artista} />
+                </div>
               </div>
             </>
           ) : null}

@@ -144,6 +144,7 @@ function LyricMeasureLine({
   letraSheet = false,
   compact = false,
   showAcordes = true,
+  acordesSimples = false,
 }: {
   text: string;
   laneSlotCount: number;
@@ -153,6 +154,7 @@ function LyricMeasureLine({
   letraSheet?: boolean;
   compact?: boolean;
   showAcordes?: boolean;
+  acordesSimples?: boolean;
 }) {
   const characters = [...text];
   const laneStart = getLineLaneStart(characters.length);
@@ -204,6 +206,7 @@ function LyricMeasureLine({
                 bassNoteIndex={acorde.bassNoteIndex}
                 agregada={acorde.agregada}
                 notacion={notacion}
+                simple={acordesSimples}
                 className={CIFRADO_ACORDE_TEXT_CLASS}
               />
             </span>
@@ -357,6 +360,7 @@ export type CifradoLyricsLineProps = {
   letraSheet?: boolean;
   isPlaybackActiveLine?: boolean;
   notacion?: NotacionAcordes;
+  acordesSimples?: boolean;
   cyclePiecesById?: ReadonlyMap<string, CompositorPiece>;
   lineTerminalOffsets?: CompasConfig["lineTerminalOffsets"];
   nextLineHasCompas?: boolean;
@@ -381,6 +385,7 @@ function CifradoLyricsRow({
   letraSheet = false,
   isPlaybackActiveLine = false,
   notacion = "es",
+  acordesSimples = false,
   cyclePiecesById,
   lineTerminalOffsets,
   nextLineHasCompas = false,
@@ -764,6 +769,7 @@ function CifradoLyricsRow({
                     bassNoteIndex={acorde.bassNoteIndex}
                     agregada={acorde.agregada}
                     notacion={notacion}
+                    simple={acordesSimples}
                     className={CIFRADO_ACORDE_TEXT_CLASS}
                   />
                 </span>
@@ -830,6 +836,7 @@ export function CifradoLyricsLine(props: CifradoLyricsLineProps) {
     letraSheet = false,
     compact = false,
     notacion = "es",
+    acordesSimples = false,
     tramoColor = null,
     isPlaybackActiveLine = false,
     anotaciones = [],
@@ -854,6 +861,7 @@ export function CifradoLyricsLine(props: CifradoLyricsLineProps) {
     tipoCompas,
     barras,
     acordes,
+    acordesSimples,
     letraSheet,
     compact,
     tramoColor,
@@ -1067,6 +1075,7 @@ export function CifradoLyricsLine(props: CifradoLyricsLineProps) {
       measureRef={measureRef}
       acordes={acordes}
       notacion={notacion}
+      acordesSimples={acordesSimples}
       letraSheet={letraSheet}
       compact={compact}
       showAcordes={showAcordes}
@@ -1175,6 +1184,7 @@ export type CifradoLyricsBlockProps = {
   letraSheet?: boolean;
   className?: string;
   notacion?: NotacionAcordes;
+  acordesSimples?: boolean;
   cyclePiecesById?: ReadonlyMap<string, CompositorPiece>;
   lineTerminalOffsets?: CompasConfig["lineTerminalOffsets"];
   anotaciones?: Anotacion[];
@@ -1199,6 +1209,7 @@ export function CifradoLyricsBlock({
   letraSheet = false,
   className = "",
   notacion = "es",
+  acordesSimples = false,
   cyclePiecesById,
   lineTerminalOffsets,
   anotaciones,
@@ -1243,6 +1254,7 @@ export function CifradoLyricsBlock({
               activePlaybackLineIndex === lineIndex
             }
             notacion={notacion}
+            acordesSimples={acordesSimples}
             cyclePiecesById={cyclePiecesById}
             anotaciones={
               anotaciones

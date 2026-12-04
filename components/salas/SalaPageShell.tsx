@@ -184,6 +184,8 @@ export default function SalaPageShell({
     toggleCompasesOcultos,
     acordesOcultos,
     toggleAcordesOcultos,
+    acordesSimples,
+    toggleAcordesSimples,
     zoomPanelAbierto,
     setZoomPanelAbierto,
     tonoPanelAbierto,
@@ -753,6 +755,8 @@ export default function SalaPageShell({
               onToggleCompasesOcultos={toggleCompasesOcultos}
               acordesOcultos={acordesOcultos}
               onToggleAcordesOcultos={toggleAcordesOcultos}
+              acordesSimples={acordesSimples}
+              onToggleAcordesSimples={toggleAcordesSimples}
               onLecturaCompasPlaybackStateChange={
                 handleLecturaCompasPlaybackStateChange
               }
@@ -923,6 +927,8 @@ export default function SalaPageShell({
             hasCompases={Boolean(lecturaCompasPlayback?.hasCompases)}
             compasesOcultos={compasesOcultos}
             acordesOcultos={acordesOcultos}
+            acordesSimples={acordesSimples}
+            onToggleAcordesSimples={toggleAcordesSimples}
             showAfinador={!disconnected}
             onCerrar={() => setOverlayAbierto(false)}
             onContraer={salirModoLectura}

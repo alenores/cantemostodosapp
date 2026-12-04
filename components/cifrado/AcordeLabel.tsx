@@ -12,6 +12,8 @@ type AcordeLabelProps = {
   bassNoteIndex?: NotaIndex;
   agregada?: NotaAgregada;
   notacion?: NotacionAcordes;
+  /** Oculta el número chico y la barra. El menor y el 7 se quedan. */
+  simple?: boolean;
   className?: string;
   bassClassName?: string;
   agregadaClassName?: string;
@@ -28,24 +30,27 @@ export function AcordeLabel({
   bassNoteIndex,
   agregada,
   notacion = "es",
+  simple = false,
   className,
   bassClassName = "text-[0.55em] font-bold leading-none",
   agregadaClassName = "text-[0.55em] font-bold leading-none",
 }: AcordeLabelProps) {
   const visible = getAcordeVisible(modifier, agregada);
   const root = formatAcordeNotacion(noteIndex, visible.modifier, notacion);
+  const mostrarAgregada = !simple && visible.agregada !== undefined;
+  const mostrarBajo = !simple && bassNoteIndex !== undefined;
 
-  if (bassNoteIndex === undefined && visible.agregada === undefined) {
+  if (!mostrarAgregada && !mostrarBajo) {
     return <span className={className}>{root}</span>;
   }
 
   return (
     <span className={`whitespace-nowrap leading-none ${className ?? ""}`}>
       <span>{root}</span>
-      {visible.agregada !== undefined ? (
+      {mostrarAgregada ? (
         <sub className={agregadaClassName}>{visible.agregada}</sub>
       ) : null}
-      {bassNoteIndex !== undefined ? (
+      {mostrarBajo && bassNoteIndex !== undefined ? (
         <>
           <span>/</span>
           <sup className={bassClassName}>{getNotaLabel(bassNoteIndex, notacion)}</sup>

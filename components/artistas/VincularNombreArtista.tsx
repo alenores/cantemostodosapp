@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtistaAvatar } from "@/components/cifrado/ArtistaPickerSheet";
 import { useEsDueno } from "@/hooks/useEsDueno";
 import { addArtistaAlias, getArtistas } from "@/lib/artistas";
 import { recargarAliasBusqueda } from "@/lib/artistas-alias-busqueda";
@@ -109,9 +110,10 @@ export default function VincularNombreArtista({
                     type="button"
                     disabled={guardando}
                     onClick={() => void elegir(artista)}
-                    className="w-full rounded-[8px] px-2 py-2.5 text-left text-sm text-text-primary hover:bg-bg-dark/60 disabled:opacity-50"
+                    className="flex w-full items-center gap-2 rounded-[8px] px-2 py-2 text-left text-sm text-text-primary hover:bg-bg-dark/60 disabled:opacity-50"
                   >
-                    {artista.nombre}
+                    <ArtistaAvatar artista={artista} size="size-7" />
+                    <span className="min-w-0 flex-1 truncate">{artista.nombre}</span>
                   </button>
                 </li>
               ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtistaAvatar } from "@/components/cifrado/ArtistaPickerSheet";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { getArtistas, getArtistasAlias } from "@/lib/artistas";
@@ -15,7 +16,7 @@ import {
 } from "@/lib/solicitudes";
 import { createClient } from "@/lib/supabase/client";
 import type { Artista, ArtistaAlias, CancionCancionero } from "@/types";
-import { Loader2, MicVocal } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -198,7 +199,7 @@ export default function SolicitarCancionSheet({ userId, onClose, onResultado, on
                     }}
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[15px] text-text-primary"
                   >
-                    <MicVocal className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+                    <ArtistaAvatar artista={a} size="size-8" />
                     <span className="min-w-0 flex-1 truncate">{a.nombre}</span>
                     {coincideCon !== a.nombre ? (
                       <span className="truncate text-xs text-text-muted">({coincideCon})</span>

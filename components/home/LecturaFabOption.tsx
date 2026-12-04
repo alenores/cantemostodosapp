@@ -25,9 +25,10 @@ export type LecturaFabSideButton = {
 
 export type LecturaFabItem = {
   key: string;
-  icon: ComponentType<{ className?: string }>;
+  icon?: ComponentType<{ className?: string }>;
   iconClassName?: string;
   label: string;
+  labelClassName?: string;
   onClick: () => void;
   disabled?: boolean;
   muted?: boolean;
@@ -92,6 +93,7 @@ export function LecturaFabOption({
   icon: Icon,
   iconClassName,
   label,
+  labelClassName,
   onClick,
   disabled = false,
   muted = false,
@@ -102,11 +104,16 @@ export function LecturaFabOption({
   alLado,
   steps,
 }: LecturaFabOptionProps) {
-  const iconNode = (
+  const iconNode = Icon ? (
     <Icon
       className={`${iconClassName ?? "size-4"} shrink-0 ${muted ? "text-text-muted" : ""}`}
       aria-hidden="true"
     />
+  ) : null;
+  const labelNode = (
+    <span className={labelClassName ?? (muted ? "text-text-muted" : undefined)}>
+      {label}
+    </span>
   );
 
   const enterStyle = {
@@ -119,12 +126,14 @@ export function LecturaFabOption({
         className={`sala-lectura-fab-item pointer-events-auto flex items-center gap-1.5 ${className}`}
         style={enterStyle}
       >
-        <LecturaFabIconButton
-          icon={Icon}
-          label={label}
-          onClick={onClick}
-          disabled={disabled}
-        />
+        {Icon ? (
+          <LecturaFabIconButton
+            icon={Icon}
+            label={label}
+            onClick={onClick}
+            disabled={disabled}
+          />
+        ) : null}
         {alLado ? <LecturaFabIconButton {...alLado} /> : null}
       </div>
     );
@@ -143,13 +152,13 @@ export function LecturaFabOption({
     >
       {iconAfter ? (
         <>
-          <span className={muted ? "text-text-muted" : undefined}>{label}</span>
+          {labelNode}
           {iconNode}
         </>
       ) : (
         <>
           {iconNode}
-          <span className={muted ? "text-text-muted" : undefined}>{label}</span>
+          {labelNode}
         </>
       )}
     </TapButton>

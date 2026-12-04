@@ -3,6 +3,7 @@
 import CifradoNotacionToggle from "@/components/cifrado/CifradoNotacionToggle";
 import { CifradoTonalidadFields } from "@/components/cifrado/CifradoTonalidadFields";
 import {
+  CIFRADO_ACORDE_TEXT_CLASS,
   CIFRADO_CONTROLS_INPUT_CLASS,
   CIFRADO_CONTROLS_SECTION_LABEL_CLASS,
   CIFRADO_NOTACION_LABEL_CLASS,
@@ -55,6 +56,8 @@ type CifradoLecturaSidePanelProps = {
   onToggleAcordesOcultos?: () => void;
   onNotacionChange: (next: NotacionAcordes) => void;
   onTonalidadChange: (next: NotaIndex) => void;
+  acordesSimples?: boolean;
+  onToggleAcordesSimples?: () => void;
   onModoTonalChange: (next: ModoTonal) => void;
   onBpmChange: (next: number) => void;
   onTapTempo: () => void;
@@ -123,6 +126,8 @@ export default function CifradoLecturaSidePanel({
   onToggleAcordesOcultos,
   onNotacionChange,
   onTonalidadChange,
+  acordesSimples = false,
+  onToggleAcordesSimples,
   onModoTonalChange,
   onBpmChange,
   onTapTempo,
@@ -332,6 +337,18 @@ export default function CifradoLecturaSidePanel({
         onTonalidadChange={onTonalidadChange}
         onModoTonalChange={onModoTonalChange}
       />
+      {onToggleAcordesSimples ? (
+        <TapButton
+          type="button"
+          onClick={onToggleAcordesSimples}
+          aria-pressed={acordesSimples}
+          className={`mt-3 w-full rounded-[10px] border border-border bg-bg-darker py-2.5 text-sm font-semibold ${
+            acordesSimples ? "text-text-secondary" : CIFRADO_ACORDE_TEXT_CLASS
+          }`}
+        >
+          {acordesSimples ? "Original" : "Simple"}
+        </TapButton>
+      ) : null}
     </div>
   ) : null;
 

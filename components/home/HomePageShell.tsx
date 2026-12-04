@@ -167,6 +167,8 @@ export default function HomePageShell() {
     toggleCompasesOcultos,
     acordesOcultos,
     toggleAcordesOcultos,
+    acordesSimples,
+    toggleAcordesSimples,
     zoomPanelAbierto,
     setZoomPanelAbierto,
     tonoPanelAbierto,
@@ -382,6 +384,8 @@ export default function HomePageShell() {
               onToggleCompasesOcultos={toggleCompasesOcultos}
               acordesOcultos={acordesOcultos}
               onToggleAcordesOcultos={toggleAcordesOcultos}
+              acordesSimples={acordesSimples}
+              onToggleAcordesSimples={toggleAcordesSimples}
               onLecturaCompasPlaybackStateChange={
                 handleLecturaCompasPlaybackStateChange
               }
@@ -556,6 +560,8 @@ export default function HomePageShell() {
             hasCompases={Boolean(lecturaCompasPlayback?.hasCompases)}
             compasesOcultos={compasesOcultos}
             acordesOcultos={acordesOcultos}
+            acordesSimples={acordesSimples}
+            onToggleAcordesSimples={toggleAcordesSimples}
             onCerrar={() => setOverlayAbierto(false)}
             onContraer={salirModoLectura}
             onAfinador={() => setAfinadorOpen(true)}

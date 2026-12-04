@@ -104,6 +104,8 @@ export default function EntrenadorCancionesVerPageClient() {
     toggleCompasesOcultos,
     acordesOcultos,
     toggleAcordesOcultos,
+    acordesSimples,
+    toggleAcordesSimples,
     zoomPanelAbierto,
     setZoomPanelAbierto,
     tonoPanelAbierto,
@@ -437,6 +439,8 @@ export default function EntrenadorCancionesVerPageClient() {
             onToggleCompasesOcultos={toggleCompasesOcultos}
             acordesOcultos={acordesOcultos}
             onToggleAcordesOcultos={toggleAcordesOcultos}
+            acordesSimples={acordesSimples}
+            onToggleAcordesSimples={toggleAcordesSimples}
             onCompasPlaybackStateChange={handleLecturaCompasPlaybackStateChange}
             onTonalidadStateChange={handleLecturaTonalidadStateChange}
             anotaciones={anotaciones}
@@ -504,6 +508,8 @@ export default function EntrenadorCancionesVerPageClient() {
         hasCompases={hasCompases}
         compasesOcultos={compasesOcultos}
         acordesOcultos={acordesOcultos}
+        acordesSimples={acordesSimples}
+        onToggleAcordesSimples={toggleAcordesSimples}
         showAcordesOption={false}
         showOcultarElementosOption
         showTonoOption={Boolean(lecturaTonalidad)}

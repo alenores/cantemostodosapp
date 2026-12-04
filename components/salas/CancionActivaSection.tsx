@@ -204,6 +204,8 @@ type CancionActivaSectionProps = {
   onToggleCompasesOcultos?: () => void;
   acordesOcultos?: boolean;
   onToggleAcordesOcultos?: () => void;
+  acordesSimples?: boolean;
+  onToggleAcordesSimples?: () => void;
   onLecturaCompasPlaybackStateChange?: (
     state: LecturaCompasPlaybackState | null,
   ) => void;
@@ -285,6 +287,8 @@ export default function CancionActivaSection({
   onToggleCompasesOcultos,
   acordesOcultos = false,
   onToggleAcordesOcultos,
+  acordesSimples = false,
+  onToggleAcordesSimples,
   onLecturaCompasPlaybackStateChange,
   onLecturaTonalidadStateChange,
   temaLectura,
@@ -578,6 +582,8 @@ export default function CancionActivaSection({
                   onToggleCompasesOcultos={onToggleCompasesOcultos}
                   acordesOcultos={acordesOcultos}
                   onToggleAcordesOcultos={onToggleAcordesOcultos}
+                  acordesSimples={acordesSimples}
+                  onToggleAcordesSimples={onToggleAcordesSimples}
                   onCompasPlaybackStateChange={
                     onLecturaCompasPlaybackStateChange
                   }

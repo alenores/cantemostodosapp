@@ -26,6 +26,7 @@ type LetraCifradoPanelProps = {
   scrollEndPadding?: string;
   cifradoAcordes?: AcordePos[];
   notacion?: NotacionAcordes;
+  acordesSimples?: boolean;
   activeBeatAnchors?: PreviewPlaybackAnchor[];
   activePlaybackLineIndex?: number | null;
   showCompas?: boolean;
@@ -44,6 +45,7 @@ export default function LetraCifradoPanel({
   scrollEndPadding,
   cifradoAcordes,
   notacion = "es",
+  acordesSimples = false,
   activeBeatAnchors = [],
   activePlaybackLineIndex = null,
   showCompas,
@@ -101,6 +103,7 @@ export default function LetraCifradoPanel({
           onLineRef={onLineRef}
           letraSheet
           notacion={notacion}
+          acordesSimples={acordesSimples}
           anotaciones={anotaciones}
           anotacionesVisibility={anotacionesVisibility}
           onOpenNota={onOpenNota}

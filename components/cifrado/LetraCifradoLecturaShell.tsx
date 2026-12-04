@@ -41,6 +41,8 @@ type LetraCifradoLecturaShellProps = {
   onToggleCompasesOcultos?: () => void;
   acordesOcultos?: boolean;
   onToggleAcordesOcultos?: () => void;
+  acordesSimples?: boolean;
+  onToggleAcordesSimples?: () => void;
   onCompasPlaybackStateChange?: (state: LecturaCompasPlaybackState | null) => void;
   onTonalidadStateChange?: (state: LecturaTonalidadState | null) => void;
   anotaciones?: Anotacion[];
@@ -83,6 +85,8 @@ export default function LetraCifradoLecturaShell({
   onToggleCompasesOcultos,
   acordesOcultos = false,
   onToggleAcordesOcultos,
+  acordesSimples = false,
+  onToggleAcordesSimples,
   onCompasPlaybackStateChange,
   onTonalidadStateChange,
   anotaciones,
@@ -207,6 +211,8 @@ export default function LetraCifradoLecturaShell({
         onToggleAcordesOcultos={onToggleAcordesOcultos}
         onNotacionChange={playback.handleNotacionChange}
         onTonalidadChange={playback.handleTonalidadChange}
+        acordesSimples={acordesSimples}
+        onToggleAcordesSimples={onToggleAcordesSimples}
         onModoTonalChange={playback.handleModoTonalChange}
         onBpmChange={playback.handleBpmChange}
         onTapTempo={playback.handleTapTempo}
@@ -241,6 +247,7 @@ export default function LetraCifradoLecturaShell({
           scrollEndPadding={scrollEndPadding}
           cifradoAcordes={playback.cifradoDisplay?.acordes}
           notacion={playback.notacion}
+          acordesSimples={acordesSimples}
           activeBeatAnchors={playback.activeBeatAnchors}
           activePlaybackLineIndex={playback.activePlaybackLineIndex}
           showCompas={showCompasMarcadores}

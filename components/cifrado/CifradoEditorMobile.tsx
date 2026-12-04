@@ -1843,6 +1843,7 @@ export default function CifradoEditorMobile({
         multipleTonalidades={tonalidadInferResult?.multipleTonalidades ?? false}
         notacion="es"
         avisarCancionRepetida={avisarCancionRepetida}
+        crearArtistaNuevo={crearArtistaNuevo}
         zIndex={70}
         onConfirm={handleConfirmPasteIngreso}
         onDismiss={cerrarSugerenciaPegado}

@@ -12,6 +12,7 @@ import {
   LETRA_ZOOM_MIN_LEVEL,
   type LetraZoomLevel,
 } from "@/lib/letra-zoom";
+import { CIFRADO_ACORDE_TEXT_CLASS } from "@/components/cifrado/cifrado-controls-ui";
 import { getLecturaFabMenuTopCss } from "@/lib/sala-layout";
 import {
   AudioLines,
@@ -67,6 +68,8 @@ type ModoLecturaOverlayProps = {
   showAcordesOption?: boolean;
   showOcultarElementosOption?: boolean;
   showTonoOption?: boolean;
+  acordesSimples?: boolean;
+  onToggleAcordesSimples?: () => void;
   showZoomOption?: boolean;
   showAfinador?: boolean;
   onCerrar: () => void;
@@ -104,6 +107,8 @@ export default function ModoLecturaOverlay({
   showAcordesOption = false,
   showOcultarElementosOption = false,
   showTonoOption = false,
+  acordesSimples = false,
+  onToggleAcordesSimples,
   showZoomOption = false,
   showAfinador = true,
   onCerrar,
@@ -196,6 +201,19 @@ export default function ModoLecturaOverlay({
       className: "lg:hidden",
       closeOnClick: true,
       steps: tonoSteps,
+    });
+  }
+
+  if (showTonoOption && onToggleAcordesSimples) {
+    items.push({
+      key: "acordes-simples",
+      label: acordesSimples ? "Original" : "Simple",
+      labelClassName: acordesSimples
+        ? undefined
+        : `font-semibold ${CIFRADO_ACORDE_TEXT_CLASS}`,
+      onClick: onToggleAcordesSimples,
+      className: "lg:hidden",
+      closeOnClick: false,
     });
   }
 

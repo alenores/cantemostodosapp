@@ -5913,6 +5913,7 @@ export default function CifradoEditor({
         multipleTonalidades={tonalidadInferResult?.multipleTonalidades ?? false}
         notacion={notacion}
         avisarCancionRepetida={avisarCancionRepetida}
+        crearArtistaNuevo={crearArtistaNuevo}
         zIndex={70}
         onConfirm={handleConfirmPasteIngreso}
         onDismiss={cerrarSugerenciaPegado}

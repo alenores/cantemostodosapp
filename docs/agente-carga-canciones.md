@@ -215,7 +215,7 @@ node scripts/carga-canciones/convertir.mjs cancion.txt
   paréntesis de las líneas de acordes (`( D G D G )` → `D G D G`). Tras convertir, **mirar los renglones**: letra,
   y los acordes en el renglón que corresponde.
 - **Manías del convertidor** (es el del editor; se resuelven en el texto de entrada):
-  - Un rótulo entre corchetes (`[ESTRIBILLO]`, `[VERSO]`) queda como texto. No se lee como acorde.
+  - Un rótulo entre corchetes (`[ESTRIBILLO]`, `[VERSO]`, `[Cuarta Parte]`) queda como texto. No se lee como acorde. `[Gm]` y `[Am G]` siguen siendo acordes.
   - `INTRO: Bm A x2` parte el renglón y deja `x2` suelto: sacar el `x2` de la línea de acordes.
   - `INTRO x2: Bm A` pierde los acordes: usar `INTRO: Bm A`.
   - Un renglón de letra que empieza con «Solo» se toma como rótulo de solo y sus acordes quedan en el renglón de
@@ -454,6 +454,16 @@ insert into artistas (nombre, avatar_url) values ('<Nombre>', '<url foto o null>
     qué corregir. Eso se escribió como «no decir nada». El agente devolvió el material y no dijo qué le
     tocaba a Ale. → Opinar de la letra sigue prohibido. Cada mensaje cierra diciendo qué le toca a Ale:
     confirmar, corregir, o el paso que sigue.
+22. **Rótulo «[Cuarta Parte]» leído como acorde (2026-12-03):** la C de «Cuarta» se tomaba como DO y el
+    rótulo quedaba «Parte]». → Un renglón que es solo un rótulo entre corchetes, sin un acorde entero
+    adentro, queda como texto. `[Gm]` y `[Am G]` siguen siendo acordes.
+23. **Letra que termina en dos puntos (2026-12-03):** «Que dijiste:» se tomaba como rótulo y los acordes
+    quedaban en un renglón vacío. → Si después de la primera palabra hay una palabra en minúscula, es
+    letra y los acordes caen ahí. «Intro:» sigue siendo rótulo.
+24. **«Diablo» leído como acorde (2026-12-03):** la D inicial se tomaba como RE y la palabra quedaba
+    «(vida mía!)». → Si lo que sobra después de la nota es una palabra, no es un acorde. «F#m7b5»
+    sigue reduciéndose. Un rótulo «[Intro] Em C D» se parte en el texto de entrada: el rótulo, y
+    abajo el renglón de acordes.
 
 ---
 

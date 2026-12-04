@@ -70,6 +70,43 @@ afirmar(
   "Estribillo: el LA no quedó sobre la letra",
 );
 
+const cuarta = join(carpeta, "cuarta.txt");
+writeFileSync(cuarta, "[Cuarta Parte]\nSOL\nHola\n");
+const conCuarta = convertir(cuarta);
+afirmar(conCuarta.errores.length === 0, `Cuarta: errores ${JSON.stringify(conCuarta.errores)}`);
+afirmar(conCuarta.letra.split("\n")[0] === "[Cuarta Parte]", "Cuarta: el rótulo no quedó como texto");
+afirmar(conCuarta.cantidad_acordes === 1, `Cuarta: ${conCuarta.cantidad_acordes} acordes (esperado 1)`);
+afirmar(
+  conCuarta.cifrado.acordes[0]?.lineIndex === 1 && conCuarta.cifrado.acordes[0]?.noteIndex === 7,
+  "Cuarta: el SOL no quedó sobre la letra",
+);
+
+const dijiste = join(carpeta, "dijiste.txt");
+writeFileSync(dijiste, "DO SOL\nQue dijiste:\n\nDO SOL\nIntro:\nHola\n");
+const conDijiste = convertir(dijiste);
+afirmar(conDijiste.errores.length === 0, `Dijiste: errores ${JSON.stringify(conDijiste.errores)}`);
+afirmar(conDijiste.letra.split("\n")[0] === "Que dijiste:", "Dijiste: la letra no quedó en el primer renglón");
+afirmar(
+  conDijiste.cifrado.acordes.filter((a) => a.lineIndex === 0).length === 2,
+  "Dijiste: los acordes no quedaron sobre la letra",
+);
+const diablo = join(carpeta, "diablo.txt");
+writeFileSync(diablo, "D\nDiablo (vida mía!)\n");
+const conDiablo = convertir(diablo);
+afirmar(conDiablo.errores.length === 0, `Diablo: errores ${JSON.stringify(conDiablo.errores)}`);
+afirmar(conDiablo.letra.includes("Diablo (vida mía!)"), "Diablo: se comió la palabra");
+afirmar(
+  conDiablo.cifrado.acordes.filter((a) => a.lineIndex === conDiablo.letra.split("\n").indexOf("Diablo (vida mía!)")).length === 1,
+  "Diablo: el RE no quedó sobre la palabra",
+);
+
+const intro = conDijiste.letra.split("\n").indexOf("Intro:");
+afirmar(intro > 0, "Dijiste: el rótulo Intro no quedó como texto");
+afirmar(
+  !conDijiste.cifrado.acordes.some((a) => a.lineIndex === intro),
+  "Dijiste: los acordes cayeron sobre el rótulo Intro",
+);
+
 if (fallos.length > 0) {
   console.error(`✗ ${fallos.length} fallas:\n- ${fallos.join("\n- ")}`);
   process.exit(1);

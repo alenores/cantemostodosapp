@@ -102,6 +102,7 @@ function acordesEnLaLetra(letra) {
   const rotulo = /^(riff|intro|estribillo|coro|verso|puente|final|outro|solo|pre\s*-?\s*coro)\b/i;
   letra.split("\n").forEach((linea, i) => {
     if (rotulo.test(linea.trim())) return;
+    if (/^(tono|tonalidad|clave|key)\b/i.test(linea.trim())) return;
     const sinRotulo = linea.replace(/^\s*[\p{L} ]{2,20}:\s*/u, "");
     const tokens = sinRotulo.split(/\s+/).filter((t) => t && !/^\(?x\s*\d+\)?$/i.test(t));
     if (tokens.length === 0) return;

@@ -44,7 +44,8 @@ const SECTION_LINE_PATTERN =
   /^(intro|estribillo|coro|verso|puente|final|outro|solo|pre\s*-?\s*coro)\b/i;
 
 function isLikelySectionLine(line: string): boolean {
-  const trimmed = line.trim().replace(/^[[(]+/, "").replace(/[\])]+$/, "");
+  const crudo = line.trim();
+  const trimmed = crudo.replace(/^[[(]+/, "").replace(/[\])]+$/, "");
 
   if (!trimmed) {
     return false;
@@ -54,8 +55,24 @@ function isLikelySectionLine(line: string): boolean {
     return true;
   }
 
+  // «[Cuarta Parte]» es un rótulo: la C inicial no es el acorde DO.
+  // «[Gm]» o «[Am G]» sí son acordes y siguen siendo un renglón de acordes.
+  const entreCorchetes = crudo.match(/^\[([^\]]+)\]$/);
+  if (entreCorchetes) {
+    const palabras = entreCorchetes[1].trim().split(/\s+/).filter(Boolean);
+    const hayAcordeEntero = palabras.some((palabra) => parseAcordeToken(palabra));
+    if (palabras.length > 0 && !hayAcordeEntero) {
+      return true;
+    }
+  }
+
   if (/:$/.test(trimmed) && !parseAcordeToken(trimmed.replace(/:$/, ""))) {
-    return true;
+    // «Intro:» es un rótulo. «Que dijiste:» es letra: la palabra que sigue va en minúscula.
+    const palabras = trimmed.replace(/:$/, "").trim().split(/\s+/);
+    const esLetra = palabras.slice(1).some((palabra) => /^[a-záéíóúüñ]{3,}/.test(palabra));
+    if (!esLetra) {
+      return true;
+    }
   }
 
   return false;
@@ -169,6 +186,18 @@ function reconocerEnPalabra(
 }
 
 /**
+ * «Diablo» o «Cuarta» empiezan con una nota, pero lo que sobra es una palabra.
+ * «F#m7b5» también sobra, y eso sí es un acorde que se reduce.
+ */
+function sobraEsPalabra(token: string, hasta: number): boolean {
+  const sobra = token.slice(hasta).replace(/^[)\].,;:!?]+/, "");
+  if (!sobra || !/^\p{L}/u.test(sobra)) {
+    return false;
+  }
+  return !/^(?:b\d|sus|add|maj|min|dim|aug|m7|m(?![a-z]))/i.test(sobra);
+}
+
+/**
  * Clasifica cada palabra de un renglón de acordes:
  * - acorde (también entre corchetes o paréntesis: "[Gm", "C]", "(G)");
  *   si después sobran caracteres, el acorde igual se rescata;
@@ -189,7 +218,7 @@ function clasificarTokensRenglon(line: string): TokenRenglon[] {
     const interior = limpio.slice(inicio).replace(/[\])]+$/, "");
     const reconocido = reconocerEnPalabra(limpio);
 
-    if (reconocido) {
+    if (reconocido && !sobraEsPalabra(limpio, reconocido.hasta)) {
       return {
         tipo: "acorde",
         start,

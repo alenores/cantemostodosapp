@@ -3,6 +3,7 @@
 import { ArtistaAvatar } from "@/components/cifrado/ArtistaPickerSheet";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useHardwareBack } from "@/hooks/useHardwareBack";
 import { getArtistas, getArtistasAlias } from "@/lib/artistas";
 import { buscarArtistaCandidatos, normalizarNombreArtista } from "@/lib/artistas-match";
 import { hayConexion } from "@/lib/conexion";
@@ -38,6 +39,7 @@ const campoClase =
 
 export default function SolicitarCancionSheet({ userId, onClose, onResultado, onVerCancion }: Props) {
   useBodyScrollLock(true);
+  useHardwareBack(true, onClose);
   const supabase = useMemo(() => createClient(), []);
   const [nombre, setNombre] = useState("");
   const [artista, setArtista] = useState("");

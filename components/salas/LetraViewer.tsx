@@ -41,6 +41,11 @@ type LetraViewerProps = {
   embedIframeRef?: RefObject<HTMLIFrameElement | null>;
   /** Escala horizontal para tapar márgenes del sitio embebido (Cifra Club). */
   fillScaleX?: number;
+  /**
+   * Muestra la página más chica (menos de 1). El marco sigue lleno;
+   * entra más contenido y la letra se ve de vista previa.
+   */
+  contentScale?: number;
   /** Al incrementar, vuelve a cargar el iframe (recargar desde el padre). */
   reloadKey?: number;
   /** Muestra «Cargando la canción…» hasta que la página termina de abrir. */
@@ -295,6 +300,7 @@ type EmbedShellProps = {
   onReload?: () => void;
   loadStatus: EmbedLoadStatus;
   showLoadingIndicator?: boolean;
+  contentScale?: number;
   children: ReactNode;
 };
 
@@ -312,14 +318,31 @@ function EmbedShell({
   onReload,
   loadStatus,
   showLoadingIndicator = false,
+  contentScale,
   children,
 }: EmbedShellProps) {
+  const paginaChica =
+    contentScale != null && contentScale > 0 && contentScale < 1;
+
   return (
     <div
       style={style}
       className={`relative overflow-hidden bg-letra-bg ${className}`}
     >
-      <div className="absolute inset-0">{children}</div>
+      <div
+        className={paginaChica ? "absolute left-0 top-0" : "absolute inset-0"}
+        style={
+          paginaChica
+            ? {
+                width: `${100 / contentScale}%`,
+                height: `${100 / contentScale}%`,
+                zoom: contentScale,
+              }
+            : undefined
+        }
+      >
+        {children}
+      </div>
       {showLoadingIndicator && loadStatus === "loading" ? (
         <div
           role="status"
@@ -370,6 +393,7 @@ export default function LetraViewer({
   revealControlClassName,
   embedIframeRef,
   fillScaleX,
+  contentScale,
   reloadKey = 0,
   hideReloadControl = false,
   showLoadingIndicator = false,
@@ -427,6 +451,7 @@ export default function LetraViewer({
         onReload={handleReload}
         loadStatus={loadStatus}
         showLoadingIndicator={showLoadingIndicator}
+        contentScale={contentScale}
         className={`h-full w-full ${radiusClass} ${elevatedClass}`}
       >
         {iframe}
@@ -446,6 +471,7 @@ export default function LetraViewer({
       onReload={handleReload}
       loadStatus={loadStatus}
       showLoadingIndicator={showLoadingIndicator}
+      contentScale={contentScale}
       className={`flex min-h-0 flex-col ${radiusClass} ${elevated ? "h-full min-h-0 flex-1" : "min-h-[320px]"} ${elevatedClass}`}
     >
       {iframe}

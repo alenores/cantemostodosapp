@@ -14,6 +14,10 @@ import {
   resolverNombreArtistaDisplay,
 } from "@/lib/buscador";
 import { guardarLetraEnCancionero } from "@/lib/cancionero";
+import {
+  indexarCancioneroPorNombre,
+  marcarResultadoWeb,
+} from "@/lib/cancionero-web-marca";
 import { parseLetraTradicional } from "@/lib/cifrado-import";
 import {
   getEmbedBottomClipPx,
@@ -21,7 +25,7 @@ import {
   shouldApplyEmbedInitialOffset,
 } from "@/lib/letra-display";
 import { createClient } from "@/lib/supabase/client";
-import type { ResultadoBusqueda } from "@/types";
+import type { CancionCancionero, ResultadoBusqueda } from "@/types";
 import { ArrowLeft, Music, Search, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -30,9 +34,13 @@ type Props = {
   consultaInicial: string;
   /** Dueño, superamigos y amigos: el alta completa. El resto guarda solo la letra. */
   puedeDarDeAlta: boolean;
+  canciones: CancionCancionero[];
   onClose: () => void;
   onImportar: (data: CifradoEditorWebImportData) => void;
   onGuardada: (id: number) => void;
+  onSolicitar: () => void;
+  /** Nombre y artista ya están en el Cancionero: se abre esa, no la de la web. */
+  onAbrirCancionero: (cancion: CancionCancionero) => void;
 };
 
 function filtrarSoloAcordes(resultados: ResultadoBusqueda[]) {
@@ -41,13 +49,24 @@ function filtrarSoloAcordes(resultados: ResultadoBusqueda[]) {
   );
 }
 
+/** La página de la web se ve más chica para que se note que es un vistazo. */
+const PREVIEW_WEB_ESCALA = 0.62;
+
+function textoOtroArtista(artistas: string[]): string {
+  if (artistas.length === 1) return `Ya está guardada con ${artistas[0]}`;
+  return "Ya está guardada con otro artista";
+}
+
 export default function CancioneroBusquedaWebModal({
   open,
   consultaInicial,
   puedeDarDeAlta,
+  canciones,
   onClose,
   onImportar,
   onGuardada,
+  onSolicitar,
+  onAbrirCancionero,
 }: Props) {
   const [pantalla, setPantalla] = useState<"busqueda" | "preview">("busqueda");
   const [query, setQuery] = useState(consultaInicial);
@@ -234,6 +253,10 @@ export default function CancioneroBusquedaWebModal({
   const previewEmbedUrl = seleccionado?.url ?? null;
   const { showAcordesPrimeraVezHint, dismissAcordesPrimeraVezHint } =
     useAcordesEmbedPrimeraVez(previewEmbedUrl);
+  const cancioneroPorNombre = useMemo(
+    () => indexarCancioneroPorNombre(canciones),
+    [canciones],
+  );
 
   if (!open) {
     return null;
@@ -301,9 +324,18 @@ export default function CancioneroBusquedaWebModal({
                 </div>
               ) : null}
               {!loading && busquedaRealizada && resultados.length === 0 && !error ? (
-                <p className="py-6 text-center text-sm text-text-muted">
-                  No encontramos resultados en Acordes de Canciones
-                </p>
+                <div className="flex flex-col items-center gap-3 py-6 text-center">
+                  <p className="text-sm text-text-muted">
+                    No encontramos resultados en Acordes de Canciones
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onSolicitar}
+                    className="rounded-[10px] border border-border bg-bg-card px-4 py-2.5 text-sm font-semibold text-text-primary"
+                  >
+                    Solicitar canción
+                  </button>
+                </div>
               ) : null}
               {!loading && resultados.length > 0 ? (
                 <ul className="flex flex-col gap-2">
@@ -312,17 +344,31 @@ export default function CancioneroBusquedaWebModal({
                       resultado.titulo,
                       resultado.artista,
                     );
+                    const marca = marcarResultadoWeb(
+                      display.nombre,
+                      display.artista,
+                      cancioneroPorNombre,
+                    );
+                    const yaEnCancionero = marca?.tipo === "misma";
                     return (
                       <li key={resultado.url}>
                         <button
                           type="button"
                           onClick={() => {
+                            if (marca?.tipo === "misma") {
+                              onAbrirCancionero(marca.cancion);
+                              return;
+                            }
                             setSeleccionado(resultado);
                             setEmbedFullRevealed(false);
                             setError(null);
                             setPantalla("preview");
                           }}
-                          className="flex w-full items-center gap-3 overflow-hidden rounded-[12px] border border-border-card bg-bg-card px-3 py-3 text-left"
+                          className={`flex w-full items-center gap-3 overflow-hidden rounded-[12px] border px-3 py-3 text-left ${
+                            yaEnCancionero
+                              ? "border-accent bg-accent/10"
+                              : "border-border-card bg-bg-card"
+                          }`}
                         >
                           <LetraFuenteIcon tipo="acordes" premium={false} />
                           <div className="min-w-0 flex-1">
@@ -332,6 +378,16 @@ export default function CancioneroBusquedaWebModal({
                             {display.artista ? (
                               <p className="truncate text-[14px] text-text-muted">
                                 {display.artista}
+                              </p>
+                            ) : null}
+                            {marca?.tipo === "misma" ? (
+                              <p className="mt-1 text-[13px] font-semibold text-accent">
+                                Ya está en el Cancionero
+                              </p>
+                            ) : null}
+                            {marca?.tipo === "otro-artista" ? (
+                              <p className="mt-1 truncate text-[13px] font-semibold text-[#e6c619]">
+                                {textoOtroArtista(marca.artistas)}
                               </p>
                             ) : null}
                           </div>
@@ -373,11 +429,11 @@ export default function CancioneroBusquedaWebModal({
             </header>
 
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-preview-frame">
-              <div className="flex h-full min-h-0 flex-col justify-center px-[5%] py-4">
+              <div className="flex h-full min-h-0 flex-col px-[5%] py-4">
                 <p className="mb-2 shrink-0 text-center text-base font-bold uppercase tracking-wide text-text-primary">
                   Previsualización
                 </p>
-                <div className="relative h-[50%] min-h-0 shrink-0 overflow-hidden rounded-[12px] border-2 border-dashed border-accent/85 shadow-[0_10px_40px_rgba(0,0,0,0.48),0_4px_12px_rgba(0,0,0,0.28)]">
+                <div className="relative min-h-0 flex-1 overflow-hidden rounded-[12px] border-2 border-dashed border-accent/85 shadow-[0_10px_40px_rgba(0,0,0,0.48),0_4px_12px_rgba(0,0,0,0.28)]">
                   {previewConRecorte ? (
                     <LetraRevealFullControl
                       onRevealFull={() => {
@@ -398,6 +454,7 @@ export default function CancioneroBusquedaWebModal({
                   <LetraViewer
                     url={seleccionado.url}
                     fill
+                    contentScale={PREVIEW_WEB_ESCALA}
                     initialScrollOffsetPx={
                       previewConRecorte
                         ? getEmbedTopClipPx(seleccionado.url)

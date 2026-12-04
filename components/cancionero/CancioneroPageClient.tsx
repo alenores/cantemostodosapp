@@ -18,6 +18,7 @@ import CancioneroVirtualGrid from "@/components/cancionero/CancioneroVirtualGrid
 import ValidacionFichaDialog from "@/components/cancionero/ValidacionFichaDialog";
 import CifradoEditor from "@/components/ui/CifradoEditor";
 import CancioneroBusquedaWebModal from "@/components/cancionero/CancioneroBusquedaWebModal";
+import SolicitarCancionSheet from "@/components/cancionero/SolicitarCancionSheet";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { TapButton } from "@/components/ui/TapFeedback";
 import { useAutor } from "@/hooks/useAutor";
@@ -147,6 +148,8 @@ export default function CancioneroPageClient({
     null,
   );
   const [busquedaWebOpen, setBusquedaWebOpen] = useState(false);
+  const [solicitarAbierto, setSolicitarAbierto] = useState(false);
+  const [pedirLoginSolicitud, setPedirLoginSolicitud] = useState(false);
   const [editorLoading, setEditorLoading] = useState(false);
   const [cancionAEliminar, setCancionAEliminar] = useState<CancionCancionero | null>(
     null,
@@ -950,18 +953,47 @@ export default function CancioneroPageClient({
     cerrarValidacion();
   });
 
+  useHardwareBack(pedirLoginSolicitud, () => {
+    setPedirLoginSolicitud(false);
+  });
+
+  function abrirSolicitud() {
+    if (!usuarioId) {
+      setPedirLoginSolicitud(true);
+      return;
+    }
+    setSolicitarAbierto(true);
+  }
+
+  function verCancionDesdeSolicitud(id: number) {
+    setBusquedaWebOpen(false);
+    const local = canciones.find((cancion) => cancion.id === id);
+    if (local) {
+      handleVer(local);
+      return;
+    }
+    void abrirCancionGuardada(id);
+  }
+
   const mutationsEnabled = online && usuarioLogueado;
   const mostrarSumarMisCanciones = usuarioLogueado && online;
   const mostrarBuscarEnLaWeb =
     vistaLista === null && online && query.trim().length > 0;
   const botonBuscarEnLaWeb = mostrarBuscarEnLaWeb ? (
-    <div className="flex justify-center py-2">
+    <div className="flex flex-col items-center gap-2 py-2">
       <button
         type="button"
         onClick={() => setBusquedaWebOpen(true)}
         className="rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white"
       >
         Buscar en la web
+      </button>
+      <button
+        type="button"
+        onClick={abrirSolicitud}
+        className="rounded-[10px] border border-border bg-bg-card px-4 py-2.5 text-sm font-semibold text-text-primary"
+      >
+        Solicitar canción
       </button>
     </div>
   ) : null;
@@ -1304,6 +1336,7 @@ export default function CancioneroPageClient({
         open={busquedaWebOpen}
         consultaInicial={query}
         puedeDarDeAlta={puedeSumarCanciones(categoria)}
+        canciones={canciones}
         onClose={() => setBusquedaWebOpen(false)}
         onImportar={abrirAltaDesdeWeb}
         onGuardada={(id) => {
@@ -1312,6 +1345,11 @@ export default function CancioneroPageClient({
             await reloadCanciones();
             await abrirCancionGuardada(id);
           })();
+        }}
+        onSolicitar={abrirSolicitud}
+        onAbrirCancionero={(cancion) => {
+          setBusquedaWebOpen(false);
+          handleVer(cancion);
         }}
       />
 
@@ -1364,6 +1402,33 @@ export default function CancioneroPageClient({
           onArtista={() => verCancionesDelArtista(cancionViendo)}
         />
       ) : null}
+
+      {solicitarAbierto && usuarioId ? (
+        <SolicitarCancionSheet
+          userId={usuarioId}
+          onClose={() => setSolicitarAbierto(false)}
+          onResultado={(mensaje) => {
+            setSolicitarAbierto(false);
+            showSnackbar(mensaje);
+          }}
+          onVerCancion={(id) => {
+            setSolicitarAbierto(false);
+            verCancionDesdeSolicitud(id);
+          }}
+        />
+      ) : null}
+
+      <ConfirmDialog
+        open={pedirLoginSolicitud}
+        zIndex={80}
+        message="Para pedir canciones, iniciá sesión."
+        confirmLabel="Iniciar sesión"
+        onConfirm={() => {
+          setPedirLoginSolicitud(false);
+          navigateWithProgress("/auth/login?next=/canciones/cancionero");
+        }}
+        onCancel={() => setPedirLoginSolicitud(false)}
+      />
 
       <ConfirmDialog
         open={cancionAEliminar !== null}

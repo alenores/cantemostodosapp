@@ -202,6 +202,18 @@ const serwist = new Serwist({
     navigateFallback: "/",
     navigateFallbackAllowlist: [APP_SHELL_PATHS],
     navigateFallbackDenylist: [/^\/api\//, /^\/serwist\//],
+    urlManipulation: ({ url }) => {
+      if (
+        url.origin !== self.location.origin ||
+        !url.pathname.startsWith("/_next/static/") ||
+        !url.searchParams.has("dpl")
+      ) return [];
+
+      // Next pide estos archivos con la marca de publicación; Serwist los guarda sin ella.
+      const guardado = new URL(url);
+      guardado.searchParams.delete("dpl");
+      return [guardado];
+    },
   } : undefined,
   runtimeCaching: IS_LOCAL_DEV ? defaultCache : [
     {
